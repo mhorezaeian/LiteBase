@@ -1,0 +1,50 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  php-lint:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ['8.0', '8.1', '8.2', '8.3']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: pdo_sqlite, sqlite3, mbstring, curl, fileinfo, openssl
+      - name: Syntax check
+        run: php -l src/index.php
+      - name: SQLite has JSON1
+        run: php tests/json1.php
+
+  frontend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: node scripts/check-js.js
+      - run: python3 scripts/check-docs.py
+
+  smoke:
+    # experimental: runs the real app in Docker; does not block merges yet
+    needs: php-lint
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t litebase-dev .
+      - run: docker run -d --name lb -p 8080:80 litebase-dev
+      - run: sleep 5 && bash tests/smoke.sh http://127.0.0.1:8080
+      - if: failure()
+        run: docker logs lb

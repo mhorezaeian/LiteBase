@@ -1,0 +1,23 @@
+DirectoryIndex index.php
+Options -Indexes
+RewriteEngine On
+
+# Recommended: keep the data directory OUTSIDE the web root (uncomment and adjust)
+# SetEnv LITEBASE_DATA_DIR /home/CPANELUSER/litebase-data
+
+# pass Authorization header through (needed on CGI/FastCGI cPanel hosts)
+RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+
+# never expose internal folders/files
+RewriteRule ^data(/|$) - [F,L]
+RewriteRule (^|/)\.(?!well-known/) - [F,L]
+RewriteRule ^\.user\.ini$ - [F,L]
+
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^ index.php [L]
+
+# SSE (realtime): do not compress/buffer
+<IfModule mod_deflate.c>
+SetEnvIfNoCase Request_URI ^.*/api/realtime$ no-gzip dont-vary
+</IfModule>

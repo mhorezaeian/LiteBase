@@ -1,0 +1,511 @@
+<div data-docs hidden></div>
+<h2 id="intro">مقدمه</h2>
+<p><b>LiteBase</b> یک بک‌اند سبک (PHP + SQLite) با API سازگار با <b>PocketBase</b> است که روی هاست اشتراکی cPanel اجرا می‌شود. کالکشن، فیلد، رابطه، فایل، قوانین دسترسی، احراز هویت، OTP (ایمیل / بله / پیامک)، Batch، Realtime و لاگ دارد و SDKهای رسمی PocketBase (JavaScript و Dart) با آن کار می‌کنند: فقط Base URL را آدرس سایت خودتان بگذارید.</p>
+<pre class="code">// JavaScript
+import PocketBase from 'pocketbase';
+const pb = new PocketBase('{{BASE}}');
+
+// Dart
+import 'package:pocketbase/pocketbase.dart';
+final pb = PocketBase('{{BASE}}');</pre>
+<p>برای هر کالکشن، دکمه‌ی <code>{ }</code> بالای جدول رکوردها یک «API Preview» اختصاصی با نمونه‌ی کد و پاسخ‌های واقعی همان کالکشن نشان می‌دهد. این راهنما مفاهیم کلی و جزئیات هر بخش را توضیح می‌دهد.</p>
+<div class="note">نسخه‌ی فعلی: <b>v{{VER}}</b>. تفاوت‌های LiteBase با PocketBase در بخش «محدودیت‌ها» آمده است.</div>
+
+<h2 id="install">نصب، به‌روزرسانی و عیب‌یابی</h2>
+<h3>نیازمندی‌ها</h3>
+<ul>
+<li>PHP ‏<b>8.0 یا بالاتر</b> با افزونه‌های <code>pdo_sqlite</code>، <code>mbstring</code>، <code>curl</code>، <code>openssl</code> و <code>fileinfo</code> (در cPanel: Select PHP Version ← Extensions).</li>
+<li>SQLite با پشتیبانی JSON1 (در نسخه‌های جدید پیش‌فرض است).</li>
+<li>فعال بودن <code>mod_rewrite</code> (در cPanel پیش‌فرض است).</li>
+</ul>
+<h3>مراحل</h3>
+<ol>
+<li>فایل‌های <code>index.php</code>، <code>admin.html</code>، <code>docs.html</code>، <code>.htaccess</code> و <code>.user.ini</code> را داخل یک پوشه (مثلاً <code>public_html/litebase</code>) آپلود کنید.</li>
+<li>آدرس سایت را باز کنید. در اولین اجرا حساب مدیر با ایمیل <code>admin@litebase.local</code> و یک <b>رمز تصادفی یکتا برای همان نصب</b> ساخته می‌شود (رمز ثابت و عمومی وجود ندارد). رمز را از فایل <code>INITIAL_ADMIN.txt</code> داخل پوشه‌ی مخفی <code>.lbdata-…</code> کنار <code>index.php</code> بردارید (در File Manager گزینه‌ی Show Hidden Files را روشن کنید). بعد از ورود فقط صفحه‌ی «تغییر اجباری حساب» باز می‌شود (رمز جدید حداقل ۱۰ کاراکتر با حروف و عدد) و بعد از تغییر، آن فایل خودکار پاک می‌شود.</li>
+<li>پوشه‌ی داده با نام تصادفی و مخفی <code>.lbdata-…</code> خودکار ساخته می‌شود (نصب‌های قدیمی پوشه‌ی <code>data/</code> خودکار به آن تغییر نام می‌دهند). از بیرون بسته است و حتی اگر <code>.htaccess</code> نادیده گرفته شود، نامش حدس‌زدنی نیست. شامل <code>app.db</code> (دیتابیس)، <code>storage/</code> (فایل‌ها)، <code>logs/</code> (لاگ‌ها) و <code>.secret</code> (کلید امضای توکن‌ها) است.</li>
+</ol>
+<div class="note"><b>امن‌ترین حالت:</b> پوشه‌ی داده را <b>بیرون از <code>public_html</code></b> بگذارید. یک پوشه‌ی خالی بسازید (مثلاً <code>/home/USER/litebase-data</code>) و در <code>.htaccess</code> این خط را اضافه کنید: <code>SetEnv LITEBASE_DATA_DIR /home/USER/litebase-data</code>. با این کار دیتابیس، کلید JWT و لاگ‌ها اصلاً از وب قابل دسترسی نیستند.</div>
+<h3>بکاپ و به‌روزرسانی</h3>
+<p>برای بکاپ کل پوشه‌ی مخفی <code>.lbdata-…</code> را کپی کنید. برای به‌روزرسانی فقط فایل‌های برنامه را جایگزین کنید و <b>این پوشه را پاک نکنید</b>. فایل <code>.secret</code> را حذف نکنید، وگرنه همه‌ی توکن‌ها نامعتبر می‌شوند. ساختار دیتابیس خودکار ارتقا پیدا می‌کند.</p>
+<h3>عیب‌یابی</h3>
+<table class="pt">
+<tr><td><code>PDOException: could not find driver</code></td><td>افزونه‌ی <code>pdo_sqlite</code> فعال نیست. آن را در Extensions فعال کنید یا از پشتیبانی هاست بخواهید.</td></tr>
+<tr><td>خطای ۵۰۰ بدون توضیح</td><td>آدرس <code>{{BASE}}/api/health?diag=1</code> را باز کنید (تا قبل از تغییر رمز پیش‌فرض کار می‌کند). نسخه‌ی PHP، افزونه‌ها، قابل‌نوشتن بودن پوشه‌ی داده و آخرین خطاها را نشان می‌دهد. بعد از آن «کنسول لاگ» را ببینید.</td></tr>
+<tr><td>توکن شناخته نمی‌شود</td><td>روی بعضی هاست‌ها هدر Authorization به PHP نمی‌رسد؛ <code>.htaccess</code> همراه برنامه آن را عبور می‌دهد. اگر پوشه را جابه‌جا کردید این فایل را هم ببرید.</td></tr>
+<tr><td>آپلود چندفایلی فقط یک فایل می‌گیرد</td><td>هاست <code>.user.ini</code> را نادیده گرفته. نام فیلد را به‌صورت <code>documents[]</code> بفرستید (بخش فایل‌ها).</td></tr>
+<tr><td>خطای CORS در وب‌اپ</td><td>ثابت <code>CORS_ORIGIN</code> در ابتدای <code>index.php</code> را از <code>'*'</code> به دامنه‌ی اپ خود تغییر دهید.</td></tr>
+</table>
+
+<h2 id="folders">پوشه‌ها (اپ‌های مستقل)</h2>
+<p>هر <b>پوشه</b> یک «اپ» مستقل است (مثلاً «اپ فروشگاه اپل»). کالکشن‌ها و کاربران هر پوشه از پوشه‌های دیگر جدا هستند و نام کالکشن‌ها در پوشه‌های مختلف می‌تواند تکراری باشد.</p>
+<ul>
+<li><b>Base URL هر اپ:</b> <code>{{BASE}}/f/SLUG</code>. این را به SDK بدهید؛ آن‌وقت <code>pb.collection('products')</code> داخل همان پوشه حل می‌شود.</li>
+<li>کالکشن‌های «بدون پوشه» با <code>{{BASE}}</code> (بدون <code>/f/…</code>) در دسترس‌اند.</li>
+<li><b>ایزوله بودن کاربران:</b> کاربری که در یک کالکشن Auth داخل پوشه‌ی A تعریف شده، فقط برای کالکشن‌های همان پوشه احراز هویت می‌شود. توکن او برای کالکشن‌های پوشه‌ی B (یا بدون پوشه) مثل «مهمان» رفتار می‌کند؛ پس Ruleهایی مثل «کاربران واردشده» یا «فقط مالک» رد می‌شوند.</li>
+<li>رابطه‌ها (relation) فقط بین کالکشن‌های همان پوشه ممکن است.</li>
+<li>Ruleهای «همه (عمومی)» برای مهمان‌ها هم باز می‌مانند. اگر می‌خواهید فقط کاربران همان اپ دسترسی داشته باشند، «کاربران واردشده» را انتخاب کنید.</li>
+<li>پوشه‌ی هر کالکشن بعد از ساخت قابل تغییر نیست و پوشه فقط وقتی خالی است حذف می‌شود. نام داخلی جدول <code>slug__name</code> است ولی در پنل و API فقط <code>name</code> دیده می‌شود.</li>
+</ul>
+
+<h2 id="collections">کالکشن‌ها و فیلدها</h2>
+<p>کالکشن <b>Base</b> داده‌ی عمومی نگه می‌دارد و کالکشن <b>Auth</b> علاوه بر آن فیلدهای <code>email</code>، <code>emailVisibility</code>، <code>verified</code> و رمز دارد (کاربران اپ). هر رکورد شناسه‌ی ۱۵ کاراکتری، <code>created</code> و <code>updated</code> (مثل <code>2022-06-24 06:24:18.434Z</code>) دارد.</p>
+<table class="pt">
+<tr><th>نوع</th><th>گزینه‌ها</th></tr>
+<tr><td><code>text</code></td><td><code>min</code>، <code>max</code>، <code>pattern</code> (regex)</td></tr>
+<tr><td><code>number</code></td><td><code>min</code>، <code>max</code>، <code>onlyInt</code></td></tr>
+<tr><td><code>bool</code>، <code>email</code>، <code>url</code>، <code>date</code>، <code>json</code></td><td>—</td></tr>
+<tr><td><code>phone</code></td><td><code>mobileOnly</code> — شماره‌ی ایران؛ همه‌ی قالب‌ها به <code>+98…</code> یکسان می‌شوند (پایین‌تر)</td></tr>
+<tr><td><code>select</code></td><td><code>values</code>، <code>maxSelect</code> (بیش از ۱ = چندتایی، مقدار آرایه)</td></tr>
+<tr><td><code>relation</code></td><td><code>collection</code>، <code>maxSelect</code>، <code>cascadeDelete</code></td></tr>
+<tr><td><code>file</code></td><td><code>maxSelect</code>، <code>maxSize</code> (بایت)، <code>mimeTypes</code>، <code>protected</code></td></tr>
+</table>
+<h3>فیلد شماره تماس (phone)</h3>
+<p>شماره‌ی ورودی را اعتبارسنجی و <b>یکسان‌سازی</b> می‌کند: همیشه به صورت <code>+98</code> و ۱۰ رقم ذخیره می‌شود. این قالب‌ها همه درست‌اند و نتیجه‌شان <code>+989171234567</code> است:</p>
+<table class="pt">
+<tr><td><code>9171234567</code></td><td>بدون صفر</td></tr>
+<tr><td><code>09171234567</code></td><td>با صفر</td></tr>
+<tr><td><code>+989171234567</code> ، <code>989171234567</code> ، <code>00989171234567</code></td><td>با پیش‌شماره‌ی ایران</td></tr>
+<tr><td><code>0917-123-4567</code> ، <code>+98 (917) 123 4567</code> ، <code>۰۹۱۷۱۲۳۴۵۶۷</code></td><td>فاصله، خط تیره، پرانتز و ارقام فارسی/عربی هم پذیرفته می‌شود</td></tr>
+</table>
+<ul>
+<li>مقدار نامعتبر (مثلاً کمتر یا بیشتر از ۱۰ رقم، پیش‌شماره‌ی کشور دیگر یا حروف) ← ۴۰۰ با کد <code>validation_invalid_phone</code> و پیام <code>Must be a valid phone number (e.g. +989171234567).</code>.</li>
+<li>گزینه‌ی <code>mobileOnly</code>: فقط شماره‌ی موبایل (۱۰ رقم با <code>9</code> شروع شود) پذیرفته می‌شود؛ برای OTP بله و پیامک توصیه می‌شود. بدون آن، شماره‌ی ثابت (مثل <code>02188776655</code>) هم قبول است.</li>
+<li>در <b>فیلتر</b> هم هر قالبی بنویسید یکسان می‌شود: <code>phone = "09171234567"</code> همان <code>+989171234567</code> را پیدا می‌کند (برای <code>~</code> مقدار خام جستجو می‌شود).</li>
+<li>در کالکشن Auth فیلدی به نام <code>phone</code> همیشه یکتا است. می‌توانید با <code>identityField: "phone"</code> هم وارد شوید، و برای OTP با بله/پیامک از همین فیلد استفاده می‌شود. با دکمه‌ی «+ فیلد شماره تماس (phone)» در ویرایش کالکشن Auth آماده اضافه می‌شود.</li>
+</ul>
+<p>همه‌ی فیلدها <code>required</code> و <code>unique</code> دارند. گزینه‌هایی که در فرم نیستند (مثل <code>pattern</code> و <code>onlyInt</code>) را از تب «کد (JSON)» در «ساختار و دسترسی» تنظیم کنید. برای OTP با بله یا پیامک، در کالکشن Auth یک فیلد از نوع <code>phone</code> (شماره تماس) با نام <code>phone</code> اضافه کنید.</p>
+<p><b>cascadeDelete:</b> اگر روشن باشد با حذف رکورد مقصد، رکوردهای ارجاع‌دهنده هم حذف می‌شوند؛ وگرنه ارجاع خالی می‌شود، مگر این‌که فیلد الزامی باشد که در آن حالت حذف با خطای ۴۰۰ رد می‌شود.</p>
+
+<h2 id="rules">قوانین دسترسی (API Rules) و فیلتر</h2>
+<p>هر کالکشن ۵ Rule دارد: <code>listRule</code>، <code>viewRule</code>، <code>createRule</code>، <code>updateRule</code>، <code>deleteRule</code>. مقدار هر کدام:</p>
+<ul>
+<li><code>null</code> ← فقط سوپریوزر (قفل)</li>
+<li><code>""</code> (خالی) ← همه، حتی مهمان</li>
+<li>یک عبارت ← فقط وقتی درست باشد (مثلاً <code>@request.auth.id != "" &amp;&amp; owner = @request.auth.id</code>)</li>
+</ul>
+<p>رفتار وقتی Rule برقرار نیست: <b>List</b> فقط رکوردهای مجاز را برمی‌گرداند (و اگر قفل باشد ۴۰۳)، <b>View / Update / Delete</b> ۴۰۴ می‌دهند و <b>Create</b> ۴۰۰ (<code>Failed to create record.</code>) می‌دهد. سوپریوزر همیشه همه‌ی Ruleها را دور می‌زند.</p>
+<h3>سینتکس عبارت (در Rule و پارامتر filter)</h3>
+<table class="pt">
+<tr><td>عملگرها</td><td><code>=</code> <code>!=</code> <code>&gt;</code> <code>&gt;=</code> <code>&lt;</code> <code>&lt;=</code> <code>~</code> (شامل، با % خودکار) <code>!~</code></td></tr>
+<tr><td>«هرکدام» برای فیلد چندتایی</td><td><code>?=</code> <code>?!=</code> <code>?&gt;</code> <code>?&gt;=</code> <code>?&lt;</code> <code>?&lt;=</code> <code>?~</code> <code>?!~</code></td></tr>
+<tr><td>ترکیب</td><td><code>&amp;&amp;</code> <code>||</code> و پرانتز <code>( )</code>؛ کامنت تک‌خطی <code>//</code></td></tr>
+<tr><td>مقادیر</td><td>رشته (تک یا جفت کوتیشن)، عدد، <code>true</code>، <code>false</code>، <code>null</code>، نام فیلد</td></tr>
+<tr><td>درخواست</td><td><code>@request.auth.*</code> (کاربر)، <code>@request.body.*</code>، <code>@request.query.*</code>، <code>@request.headers.*</code>، <code>@request.method</code>، <code>@request.context</code></td></tr>
+<tr><td>زمان</td><td><code>@now</code>، <code>@todayStart</code>، <code>@todayEnd</code>، <code>@monthStart</code>، <code>@monthEnd</code>، <code>@yearStart</code>، <code>@yearEnd</code></td></tr>
+<tr><td>مدیفایر</td><td><code>field:isset</code> (برای <code>@request.*</code>)، <code>:length</code>، <code>:lower</code>، <code>:each</code></td></tr>
+<tr><td>مسیر رابطه</td><td><code>author.role = "admin"</code> (رابطه‌ی تکی، تا ۶ سطح)</td></tr>
+</table>
+<h3>نمونه‌ها</h3>
+<pre class="code">// فقط مالک رکورد
+@request.auth.id != "" &amp;&amp; owner = @request.auth.id
+
+// کاربر نمی‌تواند نقش را در درخواست بفرستد
+@request.auth.id != "" &amp;&amp; @request.body.role:isset = false
+
+// فقط ادمین‌ها (نقش در رکورد کاربر)
+@request.auth.role = "admin"
+
+// جستجو در لیست
+?filter=(title~'abc' &amp;&amp; created&gt;'2022-01-01')&amp;sort=-created</pre>
+<div class="note">در پنل برای حالت‌های رایج (قفل، همه، کاربران واردشده، فقط مالک) لازم نیست کد بنویسید؛ «سفارشی» را برای شرط دلخواه بزنید. <code>@collection.*</code> و رابطه‌ی چندتایی در مسیر پشتیبانی نمی‌شود.</div>
+
+<h2 id="records">Records API</h2>
+<p>پایه‌ی همه‌ی مسیرها: <code>{{BASE}}/api/collections/COLLECTION/records</code>. نمونه‌ی دقیق هر کالکشن در «API Preview» هست.</p>
+<h3>List / Search</h3>
+<div class="ct"><div class="tabs"><button data-l="js">JavaScript</button><button data-l="dart">Dart</button><button data-l="curl">cURL</button></div>
+<pre class="code js">const result = await pb.collection('posts').getList(1, 30, {
+  filter: 'created &gt;= "2022-01-01 00:00:00" &amp;&amp; title ~ "abc"',
+  sort: '-created',
+  expand: 'author',
+});
+const all = await pb.collection('posts').getFullList({ sort: '-created' });
+const one = await pb.collection('posts').getFirstListItem('title="test"');</pre>
+<pre class="code dart">final result = await pb.collection('posts').getList(page: 1, perPage: 30,
+  filter: 'created &gt;= "2022-01-01 00:00:00"', sort: '-created', expand: 'author');
+final all = await pb.collection('posts').getFullList(sort: '-created');</pre>
+<pre class="code curl">curl -X GET "{{BASE}}/api/collections/posts/records?page=1&amp;perPage=30&amp;sort=-created&amp;expand=author" \
+  -H "Authorization: TOKEN"</pre></div>
+<table class="pt">
+<tr><td><code>page</code></td><td>شماره‌ی صفحه (پیش‌فرض ۱)</td></tr>
+<tr><td><code>perPage</code></td><td>تعداد در صفحه (پیش‌فرض ۳۰، حداکثر ۱۰۰۰)</td></tr>
+<tr><td><code>sort</code></td><td><code>-created,id</code> — پیشوند <code>-</code> نزولی؛ <code>@random</code> و <code>@rowid</code> هم مجاز است</td></tr>
+<tr><td><code>filter</code></td><td>عبارت فیلتر (بخش قبل) در کنار <code>listRule</code></td></tr>
+<tr><td><code>expand</code></td><td>باز کردن رابطه‌ها تا ۶ سطح: <code>rel1,rel2.sub</code> (فقط رابطه‌هایی که کاربر اجازه‌ی دیدنشان را دارد)</td></tr>
+<tr><td><code>fields</code></td><td><code>*,expand.rel.name</code> و <code>description:excerpt(200,true)</code></td></tr>
+<tr><td><code>skipTotal</code></td><td>اگر <code>true</code> باشد <code>totalItems</code> و <code>totalPages</code> برابر <code>-1</code> می‌شوند</td></tr>
+</table>
+<pre class="code">{ "page": 1, "perPage": 30, "totalItems": 2, "totalPages": 1,
+  "items": [ { "id": "ae40239d2bc4477", "collectionId": "c...", "collectionName": "posts",
+               "created": "2022-06-25 11:03:35.163Z", "updated": "2022-06-25 11:03:50.052Z", "title": "test1" } ] }</pre>
+<h3>View / Create / Update / Delete</h3>
+<div class="ct"><div class="tabs"><button data-l="js">JavaScript</button><button data-l="dart">Dart</button><button data-l="curl">cURL</button></div>
+<pre class="code js">const r = await pb.collection('posts').getOne('RECORD_ID', { expand: 'author' });
+const created = await pb.collection('posts').create({ title: 'Hello' });
+const updated = await pb.collection('posts').update('RECORD_ID', { title: 'New' });
+await pb.collection('posts').delete('RECORD_ID');</pre>
+<pre class="code dart">final r = await pb.collection('posts').getOne('RECORD_ID', expand: 'author');
+final created = await pb.collection('posts').create(body: {'title': 'Hello'});
+final updated = await pb.collection('posts').update('RECORD_ID', body: {'title': 'New'});
+await pb.collection('posts').delete('RECORD_ID');</pre>
+<pre class="code curl">curl -X GET    {{BASE}}/api/collections/posts/records/RECORD_ID -H "Authorization: TOKEN"
+curl -X POST   {{BASE}}/api/collections/posts/records -H "Content-Type: application/json" \
+  -H "Authorization: TOKEN" -d '{"title":"Hello"}'
+curl -X PATCH  {{BASE}}/api/collections/posts/records/RECORD_ID -H "Content-Type: application/json" \
+  -H "Authorization: TOKEN" -d '{"title":"New"}'
+curl -X DELETE {{BASE}}/api/collections/posts/records/RECORD_ID -H "Authorization: TOKEN"</pre></div>
+<ul>
+<li><b>Create:</b> بدنه JSON یا <code>multipart/form-data</code> (برای فایل). <code>id</code> اختیاری است (۱۵ کاراکتر <code>[a-zA-Z0-9]</code>). موفق ← ۲۰۰ با رکورد؛ خطای اعتبارسنجی ← ۴۰۰ <code>Failed to create record.</code>.</li>
+<li><b>Update:</b> فقط فیلدهای ارسال‌شده تغییر می‌کنند. برای کاربران Auth، تغییر رمز توسط خود کاربر نیاز به <code>oldPassword</code> دارد و تغییر <code>email</code> فقط از مسیر <code>request-email-change</code> ممکن است.</li>
+<li><b>Delete:</b> موفق ← ۲۰۴ بدون بدنه. اگر رکورد در رابطه‌ی الزامی استفاده شده باشد ← ۴۰۰ <code>Failed to delete record. Make sure that the record is not part of a required relation reference.</code>.</li>
+<li><b>Upsert:</b> <code>PUT .../records</code> با <code>id</code> در بدنه؛ اگر وجود داشته باشد ویرایش، وگرنه ساخته می‌شود.</li>
+</ul>
+<h3>Batch</h3>
+<p>اجرای چند درخواست رکورد در یک تراکنش (<code>POST /api/batch</code>). پیش‌فرض خاموش است و از «تنظیمات ← Batch API فعال» روشن می‌شود؛ تا آن موقع ۴۰۳ <code>Batch requests are not allowed.</code> برمی‌گردد. حداکثر تعداد درخواست قابل تنظیم است (پیش‌فرض ۵۰). فقط POST/PATCH/PUT/DELETE روی رکوردها مجاز است. اگر یکی شکست بخورد کل تراکنش برگردانده می‌شود.</p>
+<pre class="code">const batch = pb.createBatch();
+batch.collection('posts').create({ title: 'a' });
+batch.collection('posts').update('RECORD_ID', { title: 'b' });
+const result = await batch.send();   // [{status:200, body:{...}}, ...]</pre>
+
+<h2 id="files">فایل‌ها: آپلود، دریافت و دانلود</h2>
+<p>فایل‌ها داخل رکوردها و از طریق فیلدهای نوع <code>file</code> نگه‌داری می‌شوند و در <code>data/storage/COLLECTION_ID/RECORD_ID/</code> ذخیره می‌شوند. مقدار فیلد در رکورد، نام فایل ذخیره‌شده است (رشته، یا آرایه‌ی رشته اگر <code>maxSelect &gt; 1</code>).</p>
+<h3>آپلود</h3>
+<p>برای آپلود از <code>multipart/form-data</code> استفاده کنید (JSON فایل نمی‌گیرد).</p>
+<div class="ct"><div class="tabs"><button data-l="js">JavaScript</button><button data-l="dart">Dart</button><button data-l="curl">cURL</button></div>
+<pre class="code js">const formData = new FormData();
+formData.append('title', 'Hello world!');
+formData.append('documents', fileInput.files[0]);   // فیلد فایل «documents»
+const record = await pb.collection('example').create(formData);</pre>
+<pre class="code dart">import 'package:http/http.dart' as http;
+
+final record = await pb.collection('example').create(
+  body: {'title': 'Hello world!'},
+  files: [http.MultipartFile.fromString('documents', 'example content', filename: 'file1.txt')],
+);</pre>
+<pre class="code curl">curl -X POST {{BASE}}/api/collections/example/records \
+  -H "Authorization: TOKEN" \
+  -F 'title=Hello world!' \
+  -F 'documents=@./file1.txt' -F 'documents=@./file2.txt'</pre></div>
+<ul>
+<li>نام ذخیره‌شده: <code>نام‌اصلی‌پاک‌سازی‌شده_۱۰حرف‌تصادفی.پسوند</code> (مثل <code>photo_a1b2c3d4e5.png</code>).</li>
+<li>محدودیت هر فیلد: <code>maxSelect</code> (تعداد)، <code>maxSize</code> (بایت، پیش‌فرض ۵ مگابایت)، <code>mimeTypes</code> (نوع واقعی فایل روی سرور بررسی می‌شود). حد کلی سرور هم از <code>upload_max_filesize</code> و <code>post_max_size</code> می‌آید (فایل <code>.user.ini</code> آن را ۶۴ مگابایت می‌کند، اگر هاست اجازه دهد).</li>
+<li>اگر هاست <code>.user.ini</code> را نادیده بگیرد، ارسال چند فایل با <b>یک نام تکراری</b> فقط آخرین را نگه می‌دارد؛ در این حالت نام فیلد را <code>documents[]</code> بفرستید.</li>
+</ul>
+<h3>افزودن و حذف فایل در ویرایش</h3>
+<p>در <code>PATCH</code> اگر فقط نام فیلد را بفرستید، <b>همه‌ی فایل‌های قبلی با فایل‌های جدید جایگزین</b> می‌شوند. برای افزودن از <code>field+</code> و برای حذف از <code>field-</code> استفاده کنید. فایل حذف‌شده یا جایگزین‌شده از دیسک پاک می‌شود، و با حذف رکورد همه‌ی فایل‌هایش پاک می‌شوند.</p>
+<pre class="code">// افزودن (multipart)
+formData.append('documents+', newFile);
+await pb.collection('example').update('RECORD_ID', formData);
+
+// حذف با نام ذخیره‌شده (JSON هم کار می‌کند)
+await pb.collection('example').update('RECORD_ID', { 'documents-': ['file1_a1b2c3d4e5.txt'] });
+
+// پاک کردن همه
+await pb.collection('example').update('RECORD_ID', { documents: [] });</pre>
+
+<h3 id="file-fetch">دریافت و دانلود فایل (Fetch / Download)</h3>
+<p>هر فایل یک آدرس مستقیم دارد که می‌توان آن را در <code>&lt;img src&gt;</code>، لینک دانلود یا هر HTTP کلاینتی استفاده کرد.</p>
+<h4>ساختار آدرس (ساخت دستی، بدون SDK)</h4>
+<pre class="code">{{BASE}}/api/files/COLLECTION_ID/RECORD_ID/FILENAME</pre>
+<p>هر سه بخش از خود رکوردی که از API می‌گیرید می‌آیند:</p>
+<pre class="code">// پاسخ GET {{BASE}}/api/collections/example/records/RECORD_ID
+{
+  "id": "ae40239d2bc4477",              // ← RECORD_ID
+  "collectionId": "c1a2b3c4d5e6f70",    // ← COLLECTION_ID
+  "collectionName": "example",
+  "image": "photo_a1b2c3d4e5.png",      // ← FILENAME (مقدار فیلد فایل)
+  "documents": ["a_x1.pdf", "b_y2.pdf"] // فیلد چندتایی (maxSelect &gt; 1) آرایه است
+}
+
+نمایش:  {{BASE}}/api/files/c1a2b3c4d5e6f70/ae40239d2bc4477/photo_a1b2c3d4e5.png
+دانلود: {{BASE}}/api/files/c1a2b3c4d5e6f70/ae40239d2bc4477/photo_a1b2c3d4e5.png?download=true</pre>
+<div class="ct"><div class="tabs"><button data-l="js">JavaScript</button><button data-l="dart">Dart</button><button data-l="curl">cURL</button></div>
+<pre class="code js">const base = '{{BASE}}';
+const fileUrl = (rec, name, q = '') =&gt;
+  `${base}/api/files/${rec.collectionId}/${rec.id}/${encodeURIComponent(name)}${q}`;
+
+const url = fileUrl(record, record.image);                       // تک‌فایل
+const urls = record.documents.map(f =&gt; fileUrl(record, f));      // چندفایل
+const download = fileUrl(record, record.image, '?download=true');</pre>
+<pre class="code dart">const base = '{{BASE}}';
+String fileUrl(RecordModel rec, String name, [String q = '']) =&gt;
+    '$base/api/files/${rec.collectionId}/${rec.id}/${Uri.encodeComponent(name)}$q';
+
+final url = fileUrl(record, record.getStringValue('image'));
+final urls = record.getListValue&lt;String&gt;('documents').map((f) =&gt; fileUrl(record, f)).toList();</pre>
+<pre class="code curl">REC=$(curl -s {{BASE}}/api/collections/example/records/RECORD_ID -H "Authorization: TOKEN")
+CID=$(echo "$REC" | jq -r .collectionId)
+RID=$(echo "$REC" | jq -r .id)
+FILE=$(echo "$REC" | jq -r .image)
+curl "{{BASE}}/api/files/$CID/$RID/$FILE" -o "$FILE"</pre></div>
+<ul>
+<li>بهتر است همیشه <code>collectionId</code> را بگذارید؛ در همه‌ی حالت‌ها کار می‌کند. <code>collectionName</code> فقط روی Base URL همان اپ (<code>{{BASE}}/f/SLUG/api/files/…</code>) برای کالکشن‌های داخل پوشه جواب می‌دهد.</li>
+<li>نام فایل را دقیقاً با همان مقدار ذخیره‌شده در رکورد بگذارید (حروف انگلیسی، عدد، <code>_</code>، <code>-</code> و <code>.</code>)؛ <code>encodeURIComponent</code> برای اطمینان کافی است.</li>
+<li>برای رکوردهای باز شده با <code>expand</code>، از <code>id</code> و <code>collectionId</code> خود همان رکورد داخل <code>expand</code> استفاده کنید.</li>
+<li>در یک <code>&lt;img src&gt;</code> آدرس فایل‌های عمومی مستقیم کار می‌کند؛ برای فایل‌های <code>protected</code> به <code>?token=</code> نیاز دارید (پایین‌تر).</li>
+</ul>
+<div class="ct"><div class="tabs"><button data-l="js">JavaScript</button><button data-l="dart">Dart</button><button data-l="curl">cURL</button></div>
+<pre class="code js">const record = await pb.collection('example').getOne('RECORD_ID');
+
+// ساخت آدرس فایل
+const url = pb.files.getURL(record, record.documents[0]);          // نمایش
+const dl  = pb.files.getURL(record, record.documents[0], { download: true });  // دانلود
+
+// استفاده در صفحه
+// &lt;img src="${url}"&gt;   یا   &lt;a href="${dl}"&gt;دانلود&lt;/a&gt;</pre>
+<pre class="code dart">final record = await pb.collection('example').getOne('RECORD_ID');
+final url = pb.files.getUrl(record, record.getStringValue('documents'));
+final dl  = pb.files.getUrl(record, record.getStringValue('documents'),
+    query: {'download': 'true'});
+// Image.network(url.toString())</pre>
+<pre class="code curl">curl -X GET "{{BASE}}/api/files/COLLECTION_ID_OR_NAME/RECORD_ID/FILENAME" -o output.bin
+curl -X GET "{{BASE}}/api/files/COLLECTION_ID_OR_NAME/RECORD_ID/FILENAME?download=true" -OJ</pre></div>
+<h4>API details</h4>
+<p><code>GET {{BASE}}/api/files/<b>collectionIdOrName</b>/<b>recordId</b>/<b>filename</b></code></p>
+<table class="pt">
+<tr><th colspan="3">Path parameters</th></tr>
+<tr><td><code>collectionIdOrName</code></td><td>String</td><td>شناسه یا نام کالکشن رکورد (داخل اپ‌های پوشه‌ای از Base URL همان پوشه استفاده کنید؛ SDK خودش <code>collectionId</code> را می‌گذارد و در همه‌ی حالت‌ها کار می‌کند)</td></tr>
+<tr><td><code>recordId</code></td><td>String</td><td>شناسه‌ی رکورد</td></tr>
+<tr><td><code>filename</code></td><td>String</td><td>نام فایل ذخیره‌شده، همان مقدار فیلد فایل در رکورد</td></tr>
+<tr><th colspan="3">Query parameters</th></tr>
+<tr><td><code>download</code></td><td>Boolean</td><td>اگر <code>true</code> باشد با <code>Content-Disposition: attachment</code> دانلود می‌شود؛ وگرنه <code>inline</code> (نمایش در مرورگر)</td></tr>
+<tr><td><code>token</code></td><td>String</td><td>توکن فایل برای فیلدهای <code>protected</code> (پایین)</td></tr>
+<tr><td><code>thumb</code></td><td>—</td><td><b>پشتیبانی نمی‌شود</b>: نادیده گرفته می‌شود و فایل اصلی برگردانده می‌شود (تولید thumbnail ندارد)</td></tr>
+</table>
+<h4>Responses</h4>
+<table class="pt">
+<tr><td><code>200</code></td><td>بایت‌های فایل. هدرها: <code>Content-Type</code> (نوع واقعی)، <code>Content-Length</code>، <code>Cache-Control: max-age=2592000</code>، <code>X-Content-Type-Options: nosniff</code>، <code>Content-Security-Policy: sandbox</code> و <code>Content-Disposition</code></td></tr>
+<tr><td><code>404</code></td><td><code>{"status":404,"message":"The requested resource wasn't found.","data":{}}</code> — کالکشن، رکورد یا فایل وجود ندارد، یا فایل protected است و دسترسی ندارید</td></tr>
+</table>
+<h4>فایل‌های Protected</h4>
+<p>به‌صورت پیش‌فرض هر کس آدرس فایل را داشته باشد می‌تواند آن را دریافت کند (مثل PocketBase). اگر در فیلد گزینه‌ی <code>protected</code> را روشن کنید، دریافت فقط برای کسی ممکن است که طبق <code>viewRule</code> همان کالکشن اجازه‌ی دیدن رکورد را دارد. برای <code>&lt;img src&gt;</code> که هدر نمی‌فرستد، یک <b>توکن فایل</b> کوتاه‌مدت (۱۲۰ ثانیه) بگیرید:</p>
+<div class="ct"><div class="tabs"><button data-l="js">JavaScript</button><button data-l="dart">Dart</button><button data-l="curl">cURL</button></div>
+<pre class="code js">const token = await pb.files.getToken();    // نیازمند ورود
+const url = pb.files.getURL(record, record.documents[0], { token });</pre>
+<pre class="code dart">final token = await pb.files.getToken();
+final url = pb.files.getUrl(record, record.getStringValue('documents'), token: token);</pre>
+<pre class="code curl">curl -X POST {{BASE}}/api/files/token -H "Authorization: TOKEN"   # {"token":"..."}
+curl "{{BASE}}/api/files/COLLECTION_ID/RECORD_ID/FILENAME?token=FILE_TOKEN" -o output.bin
+# یا مستقیم با هدر
+curl "{{BASE}}/api/files/COLLECTION_ID/RECORD_ID/FILENAME" -H "Authorization: TOKEN" -o output.bin</pre></div>
+<div class="note">محدودیت‌ها: thumbnail، Range request و ذخیره در S3 پشتیبانی نمی‌شود. فایل‌ها با خود برنامه سرو می‌شوند و برای حجم و ترافیک بالا مناسب نیستند.</div>
+
+<h2 id="auth">احراز هویت</h2>
+<p>توکن به‌صورت هدر <code>Authorization: TOKEN</code> (با یا بدون <code>Bearer </code>) ارسال می‌شود. SDK این کار را خودکار انجام می‌دهد. توکن‌ها JWT امضاشده با کلید <code>data/.secret</code> هستند، <b>۱۴ روز</b> اعتبار دارند و با تغییر رمز همان کاربر باطل می‌شوند. توکن کاربر پوشه‌ی A فقط در همان پوشه معتبر است (بخش پوشه‌ها).</p>
+<table class="pt">
+<tr><th>عملیات</th><th>مسیر (زیر <code>/api/collections/COLLECTION</code>)</th></tr>
+<tr><td>روش‌های فعال</td><td><code>GET /auth-methods</code></td></tr>
+<tr><td>ورود با رمز</td><td><code>POST /auth-with-password</code> — <code>{identity, password}</code> (و اختیاری <code>identityField</code>، مثلاً <code>phone</code> برای فیلد یکتا)</td></tr>
+<tr><td>تمدید توکن</td><td><code>POST /auth-refresh</code> (با توکن معتبر)</td></tr>
+<tr><td>OTP</td><td><code>POST /request-otp</code> و <code>POST /auth-with-otp</code> (بخش بعد)</td></tr>
+<tr><td>تأیید ایمیل</td><td><code>POST /request-verification</code> و <code>POST /confirm-verification</code> — <code>{token}</code></td></tr>
+<tr><td>فراموشی رمز</td><td><code>POST /request-password-reset</code> و <code>POST /confirm-password-reset</code> — <code>{token, password, passwordConfirm}</code></td></tr>
+<tr><td>تغییر ایمیل</td><td><code>POST /request-email-change</code> (با ورود) — <code>{newEmail}</code> و <code>POST /confirm-email-change</code> — <code>{token, password}</code></td></tr>
+<tr><td>Impersonate</td><td><code>POST /impersonate/RECORD_ID</code> (فقط سوپریوزر) — <code>{duration}</code> ثانیه؛ توکن کاربر را برمی‌گرداند</td></tr>
+</table>
+<div class="ct"><div class="tabs"><button data-l="js">JavaScript</button><button data-l="dart">Dart</button><button data-l="curl">cURL</button></div>
+<pre class="code js">const authData = await pb.collection('users').authWithPassword('test@example.com', '12345678');
+console.log(pb.authStore.isValid, pb.authStore.token, pb.authStore.record.id);
+await pb.collection('users').authRefresh();
+pb.authStore.clear();   // خروج</pre>
+<pre class="code dart">final authData = await pb.collection('users').authWithPassword('test@example.com', '12345678');
+print(pb.authStore.isValid); print(pb.authStore.token);
+await pb.collection('users').authRefresh();
+pb.authStore.clear();</pre>
+<pre class="code curl">curl -X POST {{BASE}}/api/collections/users/auth-with-password \
+  -H "Content-Type: application/json" -d '{"identity":"test@example.com","password":"12345678"}'
+# → {"token":"JWT...","record":{...}}</pre></div>
+<ul>
+<li><b>ثبت‌نام کاربر:</b> رکورد در کالکشن Auth ساخته می‌شود (<code>email</code>، <code>password</code>، <code>passwordConfirm</code> و فیلدهای خودتان). Rule «Create» تعیین می‌کند ثبت‌نام آزاد است یا نه.</li>
+<li><b>emailVisibility:</b> ایمیل کاربر فقط برای خودش، سوپریوزر یا وقتی <code>emailVisibility=true</code> است نشان داده می‌شود؛ وگرنه رشته‌ی خالی.</li>
+<li><b>سوپریوزر</b> فقط یک حساب دارد و از <code>POST /api/collections/_superusers/auth-with-password</code> وارد می‌شود. ساخت سوپریوزر جدید غیرفعال است.</li>
+<li>محدودیت ورود: ۱۰ تلاش ناموفق در ۱۵ دقیقه برای هر IP و هویت؛ بعد از آن ۴۲۹ <code>Too Many Requests.</code>.</li>
+<li>لینک ایمیل‌ها به <code>appURL</code> در تنظیمات اشاره می‌کند و صفحه‌ی تأیید داخل همین برنامه باز می‌شود. اپ موبایل می‌تواند توکن داخل ایمیل را مستقیم به <code>confirm-*</code> بفرستد.</li>
+</ul>
+
+<h2 id="otp">ورود با کد یک‌بارمصرف (OTP)</h2>
+<p>سه کانال ارسال دارید که از «تنظیمات و OTP» فعال می‌شوند. API یکی است و فقط کانال فرق می‌کند:</p>
+<table class="pt">
+<tr><th>کانال</th><th>تنظیم</th><th>درخواست</th></tr>
+<tr><td><b>ایمیل</b> (جیمیل / SMTP)</td><td>ایمیل جیمیل + App Password (یا SMTP دلخواه)</td><td><code>{"email": "…"}</code></td></tr>
+<tr><td><b>بله</b> (سفیر)</td><td><code>api-access-key</code> + <code>bot_id</code></td><td><code>{"phone": "0912…"}</code></td></tr>
+<tr><td><b>پیامک</b> (HTTP دلخواه)</td><td>URL، متد، هدر و بدنه‌ی سرویس‌دهنده</td><td><code>{"phone": "0912…", "channel": "sms"}</code></td></tr>
+</table>
+<h3>جریان کار</h3>
+<ol>
+<li><code>POST /request-otp</code> ← پاسخ <code>{"otpId": "…"}</code> (حتی اگر کاربر وجود نداشته باشد، برای جلوگیری از شناسایی کاربران).</li>
+<li>کاربر کد را از ایمیل / بله / پیامک می‌گیرد.</li>
+<li><code>POST /auth-with-otp</code> با <code>{otpId, password: "کد"}</code> ← <code>{token, record}</code>.</li>
+</ol>
+<div class="ct"><div class="tabs"><button data-l="js">JavaScript</button><button data-l="dart">Dart</button><button data-l="curl">cURL</button></div>
+<pre class="code js">// ایمیل
+const { otpId } = await pb.collection('users').requestOTP('test@example.com');
+const authData = await pb.collection('users').authWithOTP(otpId, '123456');
+
+// بله / پیامک (افزونه‌ی LiteBase)
+const r = await pb.send('/api/collections/users/request-otp', {
+  method: 'POST', body: { phone: '09123456789' },   // یا channel: 'sms' | 'bale'
+});
+await pb.collection('users').authWithOTP(r.otpId, '123456');</pre>
+<pre class="code dart">final r = await pb.send('/api/collections/users/request-otp',
+    method: 'POST', body: {'phone': '09123456789'});
+final authData = await pb.collection('users').authWithOTP(r['otpId'], '123456');</pre>
+<pre class="code curl">curl -X POST {{BASE}}/api/collections/users/request-otp \
+  -H "Content-Type: application/json" -d '{"phone":"09123456789"}'
+curl -X POST {{BASE}}/api/collections/users/auth-with-otp \
+  -H "Content-Type: application/json" -d '{"otpId":"OTP_ID","password":"123456"}'</pre></div>
+<h3>قواعد</h3>
+<ul>
+<li><b>کانال پیش‌فرض:</b> با <code>email</code> ← ایمیل؛ با <code>phone</code> ← بله اگر فعال باشد، وگرنه پیامک. با <code>channel</code> (<code>email | bale | sms</code>) صریح انتخاب کنید.</li>
+<li><b>فیلد phone:</b> برای بله و پیامک کالکشن باید فیلد «شماره تماس» (<code>phone</code>) داشته باشد. ورودی <code>917…</code>، <code>0917…</code>، <code>+98917…</code>، <code>0098917…</code> و ارقام فارسی پذیرفته و در رکورد به <code>+98917…</code> ذخیره می‌شود؛ برای ارسال به بله/پیامک به <code>98917…</code> تبدیل می‌شود (<code>{{phone0}}</code> برای پیامک همان <code>0917…</code> است).</li>
+<li>کد عددی است؛ طول پیش‌فرض ۶، اعتبار ۱۸۰ ثانیه، حداکثر ۵ تلاش (از تنظیمات قابل تغییر). کد یک‌بار مصرف است و به‌صورت هش ذخیره می‌شود.</li>
+<li>با OTP ایمیلی، حساب <code>verified</code> می‌شود.</li>
+<li>محدودیت‌ها: ۵ درخواست کد در ۱۵ دقیقه برای هر IP و مقصد (۴۲۹ <code>You've send too many OTP requests, please try again later.</code>) و ۲۰ تلاش تأیید در ۱۵ دقیقه برای هر IP.</li>
+<li>خطای تأیید همیشه یکسان است: ۴۰۰ <code>Failed to authenticate.</code>. دلیل دقیق (<code>wrong_code</code>، <code>expired</code>، <code>too_many_attempts</code>…) فقط در «کنسول لاگ» نوع <code>otp</code> دیده می‌شود.</li>
+</ul>
+<h3 id="otp-signup">ثبت‌نام و ورود فقط با OTP (بدون ایمیل و رمز)</h3>
+<p>کاربر فقط شماره‌اش (یا ایمیلش) را می‌دهد، کد را تأیید می‌کند و حسابش ساخته می‌شود؛ ایمیل و رمز را بعداً در تکمیل پروفایل می‌دهد. فعال‌سازی: «ساختار و دسترسی» ← کالکشن Auth ← تیک <b>«ثبت‌نام با OTP»</b>. کالکشن باید فیلد «شماره تماس» (<code>phone</code>) داشته باشد (برای ثبت‌نام با ایمیل لازم نیست).</p>
+<table class="pt">
+<tr><th>مرحله</th><th>درخواست</th><th>نتیجه</th></tr>
+<tr><td>۱) ارسال کد</td><td><code>POST /request-otp</code> — <code>{"phone": "09171234567"}</code></td><td><code>{"otpId": "…"}</code>؛ برای شماره‌ی جدید هم کد واقعی ارسال می‌شود (کاربر نمی‌فهمد شماره قبلاً بوده یا نه)</td></tr>
+<tr><td>۲) تأیید کد</td><td><code>POST /auth-with-otp</code> — <code>{"otpId": "…", "password": "کد"}</code></td><td><code>{"token", "record", "meta": {"isNew": true}}</code>؛ شماره‌ی جدید ← حساب ساخته می‌شود (<code>isNew: true</code>)، شماره‌ی قبلی ← ورود (<code>isNew: false</code>)</td></tr>
+<tr><td>۳) رمز (اختیاری)</td><td><code>PATCH /records/ID</code> — <code>{"password", "passwordConfirm"}</code></td><td>بار اول بدون رمز قبلی و بدون خروج از حساب؛ بعد از آن ورود با <code>identityField: "phone"</code> ممکن است</td></tr>
+<tr><td>۴) ایمیل (اختیاری)</td><td><code>request-email-change</code> ← <code>confirm-email-change</code> با <code>{"token"}</code></td><td>توکن به ایمیل جدید می‌رسد؛ اگر حساب هنوز رمز ندارد رمز لازم نیست؛ ایمیل <code>verified</code> می‌شود</td></tr>
+</table>
+<div class="ct"><div class="tabs"><button data-l="js">JavaScript</button><button data-l="dart">Dart</button><button data-l="curl">cURL</button></div>
+<pre class="code js">const { otpId } = await pb.collection('users').requestOTP('user@example.com');   // یا pb.send('/api/collections/users/request-otp', {method:'POST', body:{phone:'09171234567'}})
+const auth = await pb.collection('users').authWithOTP(otpId, code);
+if (auth.meta?.isNew) { /* صفحه‌ی تکمیل پروفایل */ }
+
+// تکمیل پروفایل
+await pb.collection('users').update(auth.record.id, { name: 'Ali', password: 'MyPass1234', passwordConfirm: 'MyPass1234' });
+await pb.collection('users').requestEmailChange('me@example.com');
+await pb.collection('users').confirmEmailChange('EMAIL_TOKEN', '');   // حساب بدون رمز: رمز خالی</pre>
+<pre class="code dart">final auth = await pb.collection('users').authWithOTP(otpId, code);
+final isNew = auth.meta['isNew'] == true;
+await pb.collection('users').update(auth.record.id, body: {'password': 'MyPass1234', 'passwordConfirm': 'MyPass1234'});
+await pb.collection('users').requestEmailChange('me@example.com');
+await pb.collection('users').confirmEmailChange('EMAIL_TOKEN', '');</pre>
+<pre class="code curl">curl -X POST {{BASE}}/api/collections/users/request-otp -H "Content-Type: application/json" -d '{"phone":"09171234567"}'
+curl -X POST {{BASE}}/api/collections/users/auth-with-otp -H "Content-Type: application/json" -d '{"otpId":"OTP_ID","password":"123456"}'
+curl -X PATCH {{BASE}}/api/collections/users/records/USER_ID -H "Authorization: TOKEN" -H "Content-Type: application/json" \
+  -d '{"password":"MyPass1234","passwordConfirm":"MyPass1234"}'</pre></div>
+<ul>
+<li>فیلدهای الزامی سفارشی (مثل نام) هنگام ثبت‌نام OTP خالی می‌مانند؛ آن‌ها را <code>required</code> نکنید و در تکمیل پروفایل بگیرید. Rule «Update» را روی «🙋 فقط خود کاربر» بگذارید.</li>
+<li>ثبت‌نام با <b>ایمیل</b> هم همین‌طور است: <code>request-otp</code> با <code>{"email"}</code> ← حساب با ایمیل و <code>verified=true</code> ساخته می‌شود.</li>
+<li><b>شماره فقط با OTP وارد می‌شود:</b> وقتی ثبت‌نام OTP روشن است، کاربر عادی نمی‌تواند فیلد شماره را در ساخت یا ویرایش رکورد بفرستد یا عوض کند (۴۰۰ <code>validation_locked</code>)؛ تغییر شماره فعلاً فقط توسط مدیر. این از «رزرو» شماره‌ی دیگران جلوگیری می‌کند. ثبت‌نام عادی با ایمیل و رمز بدون شماره همچنان ممکن است.</li>
+<li><b>محافظ هزینه:</b> فقط شماره‌ی موبایل ایران پذیرفته می‌شود؛ ۲۰ درخواست شماره‌ی جدید در روز برای هر IP، سقف کلی در ساعت (<code>otp.signupMaxPerHour</code>، پیش‌فرض ۱۰۰) و محدودیت‌های عادی OTP. در حمله به ثبت‌نام، هزینه‌ی پیامک را با کاهش این سقف محدود کنید.</li>
+<li>حساب بدون رمز با <code>auth-with-password</code> وارد نمی‌شود؛ فقط با OTP (یا بعد از تعیین رمز با رمز).</li>
+</ul>
+<h3>راه‌اندازی هر کانال</h3>
+<p><b>جیمیل:</b> در حساب گوگل «تأیید دومرحله‌ای» را روشن کنید، یک App Password بسازید، و در تنظیمات ایمیل و App Password را بزنید و «ذخیره و فعال‌سازی» و بعد «ارسال ایمیل تست». (Host: <code>smtp.gmail.com</code>، پورت ۵۸۷ STARTTLS یا ۴۶۵ SSL.) اگر SMTP خاموش باشد از <code>mail()</code> خود هاست استفاده می‌شود که معمولاً به اسپم می‌رود.</p>
+<p><b>بله:</b> <code>api-access-key</code> و <code>bot_id</code> را از پنل کسب‌وکار بله (سفیر) وارد کنید. LiteBase از <code>https://safir.bale.ai/api/v3/send_message</code> و <code>otp_message</code> استفاده می‌کند. کدهای خطای بله در لاگ با نامشان ثبت می‌شوند:</p>
+<table class="pt">
+<tr><td>2</td><td>InternalServerError</td><td>3</td><td>RateLimitExceeded</td></tr>
+<tr><td>4</td><td>InvalidInput</td><td>8</td><td>InvalidPhone</td></tr>
+<tr><td>17</td><td>NotBaleUser (کاربر حساب بله ندارد)</td><td>20</td><td>PaymentRequired (اعتبار کافی نیست)</td></tr>
+<tr><td>21</td><td>MaximumContactLimitReached</td><td></td><td></td></tr>
+</table>
+<p><b>پیامک (HTTP دلخواه):</b> هر سرویس پیامکی که API دارد. در تنظیمات URL، متد، هدرها (هر خط <code>Name: value</code>)، بدنه، «متن پیام» و (اختیاری) «موفقیت فقط اگر پاسخ شامل متن X باشد» را وارد کنید. موفقیت پیش‌فرض یعنی پاسخ HTTP با کد ۲xx. متغیرها در URL، هدر و بدنه جایگزین می‌شوند:</p>
+<table class="pt">
+<tr><td><code>{{phone}}</code></td><td>شماره با قالب <code>98912…</code></td></tr>
+<tr><td><code>{{phone0}}</code></td><td>شماره با قالب <code>0912…</code></td></tr>
+<tr><td><code>{{phone_plus}}</code></td><td>شماره با قالب <code>+98912…</code></td></tr>
+<tr><td><code>{{code}}</code></td><td>کد OTP</td></tr>
+<tr><td><code>{{message}}</code></td><td>«متن پیام» تنظیم‌شده (با <code>{{code}}</code> جایگزین‌شده)</td></tr>
+<tr><td><code>{{appName}}</code></td><td>نام اپ</td></tr>
+</table>
+<p><b>چند سرویس و اولویت:</b> می‌توانید چند سرویس پیامکی تعریف کنید و با دکمه‌های ↑ ↓ ترتیب اولویت را مشخص کنید. LiteBase به ترتیب امتحان می‌کند و اولین پاسخ موفق (کد ۲xx و در صورت تنظیم، وجود «متن موفقیت» در پاسخ) را می‌پذیرد؛ اپ تفاوتی نمی‌بیند. هر تلاش در لاگ (نوع <code>sms</code>) با نام سرویس، کد HTTP، پاسخ سرویس‌دهنده و <code>will_fallback</code> ثبت می‌شود. دکمه‌ی «تست» هر سرویس را با همان مقادیری که تایپ کرده‌اید (بدون نیاز به ذخیره) آزمایش می‌کند.</p>
+<pre class="code">URL:     https://sms.example.com/api/send
+Method:  POST
+Headers: Authorization: Bearer YOUR_TOKEN
+         Content-Type: application/json
+Body:    {"to": "{{phone0}}", "text": "{{message}}"}</pre>
+<p>اگر <code>Content-Type</code> از نوع JSON باشد مقدارها خودکار escape می‌شوند و در حالت <code>x-www-form-urlencoded</code> کدگذاری می‌شوند. قالب‌های «نمونه‌ی آماده» (کاوه‌نگار، SMS.ir) فقط الگو هستند؛ با مستندات سرویس‌دهنده تطبیقشان دهید. برای عیب‌یابی از «ارسال تست» و «خطاهای ارسال» استفاده کنید.</p>
+
+<h2 id="realtime">Realtime</h2>
+<p>اتصال SSE روی <code>GET /api/realtime</code> و اشتراک با <code>POST /api/realtime</code> (<code>{clientId, subscriptions}</code>)؛ رویدادهای <code>create</code>، <code>update</code> و <code>delete</code> با اجرای <code>listRule</code>/<code>viewRule</code> برای هر کاربر فیلتر می‌شوند.</p>
+<pre class="code">pb.collection('posts').subscribe('*', e =&gt; console.log(e.action, e.record));
+pb.collection('posts').subscribe('RECORD_ID', e =&gt; console.log(e.record));
+pb.collection('posts').unsubscribe();   // لغو</pre>
+<div class="note">روی هاست اشتراکی هر اتصال حدود ۲۵ ثانیه باز می‌ماند و بعد قطع می‌شود؛ SDK خودکار دوباره وصل می‌شود و اشتراک‌ها را از نو می‌فرستد، اما ممکن است ۱ تا ۳ ثانیه رویداد از دست برود و بافر شدن خروجی توسط هاست باعث تأخیر شود. برای تعداد زیاد کاربر هم‌زمان مناسب نیست.</div>
+
+<h2 id="settings">تنظیمات</h2>
+<p>پنل ← «تنظیمات و OTP» (یا <code>GET/PATCH /api/settings</code> برای سوپریوزر). رمزها و کلیدها در پاسخ خالی نشان داده می‌شوند و اگر در ذخیره خالی بگذارید بدون تغییر می‌مانند.</p>
+<table class="pt">
+<tr><td><code>meta</code></td><td><code>appName</code>، <code>appURL</code> (پایه‌ی لینک ایمیل‌ها)، <code>senderName</code>، <code>senderAddress</code></td></tr>
+<tr><td><code>smtp</code></td><td><code>enabled</code>، <code>host</code>، <code>port</code>، <code>username</code>، <code>password</code>، <code>tls</code> (SSL مستقیم)</td></tr>
+<tr><td><code>bale</code></td><td><code>enabled</code>، <code>apiAccessKey</code>، <code>botId</code></td></tr>
+<tr><td><code>sms</code></td><td><code>enabled</code>، <code>providers[]</code> به ترتیب اولویت (هر مورد: <code>name</code>، <code>enabled</code>، <code>url</code>، <code>method</code>، <code>headers</code>، <code>body</code>، <code>message</code>، <code>successContains</code>؛ حداکثر ۱۰ سرویس)</td></tr>
+<tr><td><code>otp</code></td><td><code>enabled</code>، <code>length</code> (۴–۱۰)، <code>duration</code> (۳۰–۳۶۰۰ ثانیه)، <code>maxAttempts</code> (۱–۲۰)</td></tr>
+<tr><td><code>batch</code></td><td><code>enabled</code>، <code>maxRequests</code></td></tr>
+</table>
+<p>آزمایش: <code>POST /api/settings/test/email</code> (<code>{email}</code>)، <code>/test/bale</code> و <code>/test/sms</code> (<code>{phone}</code>). آخرین خطاهای ارسال: <code>GET /api/settings/log</code>.</p>
+
+<h2 id="logs">لاگ و عیب‌یابی</h2>
+<p>لاگ‌ها در فایل <code>data/logs/app-YYYY-MM-DD.log</code> (هر خط یک JSON) ذخیره می‌شوند، پس حتی وقتی دیتابیس خراب است هم ثبت می‌شوند. ۱۴ روز نگه داشته می‌شوند و هر روز حداکثر ۲۰ مگابایت. رمزها، توکن‌ها، <code>api-access-key</code>، هدر Authorization و کد OTP به‌صورت <code>***</code> ثبت می‌شوند. هر پاسخ هدر <code>X-Request-Id</code> دارد که در لاگ با نام <code>rid</code> دیده می‌شود.</p>
+<table class="pt">
+<tr><td><code>request</code></td><td>هر درخواست: متد، آدرس، وضعیت، زمان، IP، کاربر، هدرها، بدنه، پاسخ خطا و محل پرتاب خطا</td></tr>
+<tr><td><code>exception</code> / <code>fatal</code></td><td>استثناها و خطاهای مرگبار PHP با فایل، خط و stack trace</td></tr>
+<tr><td><code>php_error</code></td><td>Warning، Notice و Deprecated</td></tr>
+<tr><td><code>sql</code> / <code>slow_query</code></td><td>کوئری ناموفق (بدون مقدار پارامترها) و کوئری‌های کندتر از ۲۰۰ms</td></tr>
+<tr><td><code>auth</code> / <code>otp</code> / <code>security</code></td><td>ورود، OTP (با دلیل خطا) و رسیدن به محدودیت تعداد درخواست</td></tr>
+<tr><td><code>mail</code> / <code>bale</code> / <code>sms</code></td><td>هر ارسال با نتیجه و پاسخ سرویس‌دهنده: پاسخ‌های سرور SMTP (<code>smtp_replies</code>)، پاسخ و کد خطای بله، و برای پیامک هر سرویس در فهرست اولویت جداگانه. در کنسول دکمه‌ی «📨 ارسال OTP / ایمیل / پیامک» همه را یک‌جا نشان می‌دهد.</td></tr>
+<tr><td><code>settings</code> / <code>logs</code></td><td>تغییر تنظیمات و پاک‌کردن لاگ</td></tr>
+</table>
+<p>در «کنسول لاگ» بر اساس سطح، نوع، وضعیت، متد، تاریخ، <code>rid</code> و متن جستجو کنید، روی هر ردیف بزنید تا جزئیات و stack trace را ببینید و لاگ را دانلود کنید. API: <code>GET /api/logs?date=&amp;days=&amp;level=&amp;type=&amp;status=&amp;method=&amp;q=&amp;rid=&amp;page=&amp;perPage=</code> (سوپریوزر)، <code>GET /api/logs/download</code> و <code>DELETE /api/logs</code>.</p>
+
+<h2 id="errors">خطاها و کدهای وضعیت</h2>
+<p>همه‌ی خطاها این شکل را دارند (مثل PocketBase):</p>
+<pre class="code">{ "status": 400, "message": "Failed to create record.",
+  "data": { "title": { "code": "validation_required", "message": "Missing required value." } } }</pre>
+<table class="pt">
+<tr><th>کد</th><th>پیام‌های رایج</th></tr>
+<tr><td><code>400</code></td><td><code>Something went wrong while processing your request.</code> (JSON نامعتبر و...) · <code>…Invalid filter.</code> · <code>Failed to create record.</code> · <code>Failed to update record.</code> · <code>Failed to delete record. Make sure that the record is not part of a required relation reference.</code> · <code>Failed to authenticate.</code> · <code>An error occurred while submitting the form.</code> · <code>An error occurred while validating the submitted data.</code> · <code>Batch transaction failed.</code> · <code>Failed to create/update collection.</code> · <code>Failed to send the OTP message…</code></td></tr>
+<tr><td><code>401</code></td><td><code>The request requires valid record authorization token to be set.</code></td></tr>
+<tr><td><code>403</code></td><td><code>Only superusers can perform this action.</code> · <code>The authorized record model is not allowed to perform this action.</code> · <code>Batch requests are not allowed.</code> · <code>Creating superusers is disabled.</code></td></tr>
+<tr><td><code>404</code></td><td><code>The requested resource wasn't found.</code> · <code>…Missing collection context.</code></td></tr>
+<tr><td><code>405</code></td><td><code>Method Not Allowed.</code></td></tr>
+<tr><td><code>413</code></td><td><code>Request entity too large.</code> (از <code>post_max_size</code>)</td></tr>
+<tr><td><code>429</code></td><td><code>Too Many Requests.</code> · <code>You've send too many OTP requests, please try again later.</code></td></tr>
+<tr><td><code>500</code></td><td><code>Something went wrong while processing your request.</code> — جزئیات فقط در لاگ (و تا قبل از تغییر رمز پیش‌فرض، در <code>data.debug</code>)</td></tr>
+</table>
+<h3>کدهای اعتبارسنجی (<code>data.field.code</code>)</h3>
+<p>گاهی کلید <code>params</code> هم دارند (مثلاً <code>{min: 3}</code>).</p>
+<table class="pt">
+<tr><td><code>validation_required</code></td><td>Missing required value.</td></tr>
+<tr><td><code>validation_not_unique</code></td><td>Value must be unique.</td></tr>
+<tr><td><code>validation_is_email</code> / <code>validation_is_url</code></td><td>Must be a valid email address. / Must be a valid URL.</td></tr>
+<tr><td><code>validation_min_text_constraint</code> / <code>validation_max_text_constraint</code></td><td>Must be at least N character(s). / Must be less than N character(s).</td></tr>
+<tr><td><code>validation_invalid_format</code></td><td>Invalid value format. (pattern)</td></tr>
+<tr><td><code>validation_no_decimal_constraint</code></td><td>Decimal numbers are not allowed.</td></tr>
+<tr><td><code>validation_min_greater_equal_than_required</code> / <code>validation_max_less_equal_than_required</code></td><td>Must be no less than N. / Must be no greater than N.</td></tr>
+<tr><td><code>validation_file_size_limit</code> / <code>validation_invalid_mime_type</code></td><td>Failed to upload … maximum allowed file size … / "…" mime type must be one of: …</td></tr>
+<tr><td><code>validation_length_too_long</code></td><td>تعداد انتخاب‌ها بیش از <code>maxSelect</code></td></tr>
+<tr><td><code>validation_invalid_value</code></td><td>مقدار select یا رابطه نامعتبر</td></tr>
+<tr><td><code>validation_length_out_of_range</code> / <code>validation_values_mismatch</code></td><td>طول رمز (۸ تا ۷۲) / passwordConfirm برابر password نیست</td></tr>
+<tr><td><code>validation_invalid_token</code> / <code>validation_invalid_old_password</code></td><td>Invalid or expired token. / Missing or invalid old password.</td></tr>
+<tr><td><code>validation_invalid_phone</code></td><td>شماره‌ی موبایل نامعتبر (OTP)</td></tr>
+<tr><td><code>validation_invalid_relation_scope</code></td><td>رابطه به کالکشنی در پوشه‌ی دیگر</td></tr>
+</table>
+<div class="note">پیام‌های اعتبارسنجی فیلدهای <code>select</code>، <code>date</code>، <code>number</code> و فایل ممکن است با PocketBase واقعی جزئی فرق داشته باشند. اگر اپ شما روی متن دقیق پیام‌ها شرط می‌گذارد، به <code>code</code> تکیه کنید.</div>
+
+<h2 id="limits">محدودیت‌ها و تفاوت با PocketBase</h2>
+<ul>
+<li><b>ندارد:</b> OAuth2، MFA، ورود با <code>username</code>، <code>@collection.*</code> در فیلتر، رابطه‌ی چندتایی در مسیر Rule، thumbnail و S3 برای فایل، View collection، اندیس‌ها، API بکاپ و Crons، Hooks / JS / Go، Import و Export سازگار با JSON کالکشن‌های PocketBase، و Batch با فایل.</li>
+<li><b>فرق دارد:</b> Realtime (اتصال ~۲۵ ثانیه‌ای)، تنظیمات (ساختار JSON متفاوت)، طول پیش‌فرض OTP (۶)، و پوشه‌ها/OTP بله و پیامک که افزونه‌ی LiteBase هستند.</li>
+<li><b>مقیاس:</b> هر درخواست یک اجرای PHP با SQLite است (یک نویسنده در لحظه). برای ترافیک بالا یا Realtime پایدار از خود PocketBase روی VPS استفاده کنید.</li>
+</ul>
+
+<h2 id="security">نکته‌های امنیتی</h2>
+<ul>
+<li>رمز اولیه‌ی مدیر تصادفی است و فقط در فایل <code>INITIAL_ADMIN.txt</code> داخل پوشه‌ی مخفی دیده می‌شود؛ همان لحظه‌ی اول عوضش کنید (پنل اجباری می‌کند). تغییر بعدی رمز مدیر نیاز به رمز فعلی دارد و نشست مدیر ۲۴ ساعت اعتبار دارد.</li>
+<li>برای هر کالکشن Ruleها را عمداً تنظیم کنید. «همه (عمومی)» یعنی مهمان هم دسترسی دارد. در فیلدهای حساس از «کاربران واردشده» یا «فقط مالک» استفاده کنید.</li>
+<li>فایل‌های خصوصی را <code>protected</code> کنید؛ آدرس فایل‌های غیرمحافظت‌شده برای هر کس که آن را داشته باشد باز است.</li>
+<li>پوشه‌ی داده‌ی مخفی نباید از بیرون در دسترس باشد (<code>.htaccess</code> همه‌ی مسیرهای نقطه‌دار را می‌بندد). آن را بکاپ بگیرید و <code>.secret</code> را محرمانه نگه دارید.</li>
+<li>پشت Cloudflare یا پراکسی، ثابت <code>TRUSTED_IP_HEADER</code> را در ابتدای <code>index.php</code> تنظیم کنید (مثلاً <code>'HTTP_CF_CONNECTING_IP'</code>)، وگرنه محدودیت‌های تعداد درخواست برای همه یک IP حساب می‌شوند. هدرهای IP را بدون پراکسی مورد اعتماد فعال نکنید.</li>
+<li>لینک ایمیل‌ها هرگز از هدر Host ساخته نمی‌شود (جلوگیری از مسموم‌سازی لینک ریست رمز). آدرس سایت در «تنظیمات ← appURL» ذخیره می‌شود و در اولین ورود مدیر خودکار تنظیم می‌شود؛ اگر پشت پراکسی هستید، آن را دستی درست کنید.</li>
+<li>فایل‌های آپلودی با پسوند اجرایی/سرور (php، phtml، html، cgi و...) با پسوند <code>.txt</code> ذخیره می‌شوند و فایل‌های HTML/XML هرگز inline نمایش داده نمی‌شوند.</li>
+<li>فیلد <code>phone</code> در کالکشن‌های Auth خودکار یکتا می‌شود؛ مالکیت شماره را قبل از فعال کردن حساب با یک OTP تأیید کنید، وگرنه کسی می‌تواند شماره‌ی دیگری را «رزرو» کند.</li>
+<li>در تولید، <code>CORS_ORIGIN</code> را به دامنه‌ی اپ خود محدود کنید و سایت را فقط با HTTPS استفاده کنید.</li>
+<li>لاگ‌ها اطلاعات شخصی (IP، ایمیل، شماره) دارند؛ دسترسی به پنل را محدود نگه دارید.</li>
+</ul>

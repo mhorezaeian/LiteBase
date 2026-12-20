@@ -1,0 +1,23 @@
+name: Feature request
+description: Suggest an improvement
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem do you want to solve?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+  - type: dropdown
+    id: pocketbase
+    attributes:
+      label: Does PocketBase already have this?
+      options: ["Yes — LiteBase should match it", "No — LiteBase-specific idea", "Not sure"]
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered

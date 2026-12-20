@@ -1,0 +1,13 @@
+# docker compose up --build   ->  http://localhost:8080
+# First-login password:  docker compose exec litebase cat /data/INITIAL_ADMIN.txt
+services:
+  litebase:
+    build: .
+    ports: ["8080:80"]
+    environment:
+      LITEBASE_DATA_DIR: /data
+    volumes:
+      - ./src:/var/www/html:ro      # live-edit the sources
+      - litebase-data:/data         # database, secret, logs, uploads
+volumes:
+  litebase-data:

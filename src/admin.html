@@ -1,0 +1,481 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LiteBase</title>
+<style>
+:root{--bg:#f4f6f9;--cd:#fff;--fg:#0f172a;--mut:#64748b;--bd:#e2e8f0;--ac:#2563eb;--ok:#16a34a;--dg:#dc2626;--wn:#d97706;--sf:#f8fafc}
+:root[data-theme=dark]{--bg:#0b1220;--cd:#111a2e;--fg:#e5e7eb;--mut:#94a3b8;--bd:#25324a;--ac:#60a5fa;--ok:#4ade80;--dg:#f87171;--wn:#fbbf24;--sf:#0f172a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.6 Tahoma,system-ui,sans-serif}
+button,input,textarea,select{font:inherit;color:var(--fg);background:var(--cd);border:1px solid var(--bd);border-radius:8px;padding:6px 11px}
+input:focus,textarea:focus,select:focus{outline:2px solid color-mix(in srgb,var(--ac) 40%,transparent);border-color:var(--ac)}
+button{cursor:pointer}.btn:hover{border-color:var(--ac)}.p{background:var(--ac);border-color:var(--ac);color:#fff}.d{color:var(--dg)}.w{width:100%}
+.top{display:flex;align-items:center;gap:8px;padding:8px 14px;background:var(--cd);border-bottom:1px solid var(--bd);position:sticky;top:0;z-index:5}.sp{flex:1}
+.wrap{display:flex;min-height:calc(100vh - 51px)}
+aside{width:236px;padding:12px;background:var(--cd);border-left:1px solid var(--bd);flex-shrink:0;position:sticky;top:51px;height:calc(100vh - 51px);align-self:flex-start;overflow:hidden}
+.sl{flex:1;min-height:0;overflow-y:auto;margin:0 -6px;padding:0 6px}.ss{flex-shrink:0}
+main{flex:1;padding:18px;min-width:0}
+.ni{display:flex;justify-content:space-between;align-items:center;width:100%;text-align:right;border:0;background:none;margin:1px 0;padding:7px 10px}.ni:hover{background:var(--sf)}.ni.on{background:color-mix(in srgb,var(--ac) 14%,transparent);color:var(--ac);font-weight:600}
+.grp{color:var(--mut);font-size:12px;margin:14px 4px 4px}
+.card{background:var(--cd);border:1px solid var(--bd);border-radius:12px;padding:16px;margin-bottom:14px}
+.card h3{margin:0 0 4px;display:flex;align-items:center;gap:8px}.card p{margin:2px 0 12px;color:var(--mut)}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.fg{display:grid;gap:3px;margin-bottom:10px}.fg label{color:var(--mut);font-size:12px}.fg input[type=checkbox]{width:18px;height:18px}
+.chk{display:flex;gap:8px;align-items:center;margin-bottom:10px}
+.ltr,.mono,td,th,textarea.mono{direction:ltr;text-align:left}.mono{font-family:ui-monospace,Consolas,monospace;font-size:12.5px}
+textarea{width:100%;min-height:90px}
+.badge{font-size:11px;padding:1px 8px;border-radius:99px;border:1px solid var(--bd);color:var(--mut)}.badge.on{color:var(--ok);border-color:var(--ok)}.badge.off{color:var(--wn);border-color:var(--wn)}
+.sc{overflow:auto;border:1px solid var(--bd);border-radius:12px;background:var(--cd)}table{border-collapse:collapse;width:100%}
+th{position:sticky;top:0;background:var(--sf);font-weight:600;cursor:pointer;white-space:nowrap}
+th,td{padding:7px 10px;border-bottom:1px solid var(--bd);max-width:230px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+tr.r:hover td{background:var(--sf);cursor:pointer}
+.tabs{display:flex;gap:2px;border-bottom:1px solid var(--bd);margin:8px 0 12px}.tabs button{border:0;border-radius:0;border-bottom:2px solid transparent;background:none}.tabs .on{border-color:var(--ac);color:var(--ac)}
+.fr{display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:8px;margin-bottom:6px;border:1px solid var(--bd);border-radius:10px;background:var(--sf)}.fr input[type=text],.fr input:not([type]){width:120px}
+dialog{width:min(760px,96vw);border:1px solid var(--bd);border-radius:14px;background:var(--cd);color:var(--fg);padding:16px}dialog::backdrop{background:#0008}
+#mb{max-height:66vh;overflow:auto;padding:2px}
+#toasts{position:fixed;bottom:14px;left:14px;display:grid;gap:8px;z-index:99}.t{background:var(--fg);color:var(--bg);padding:9px 14px;border-radius:10px;max-width:340px;white-space:pre-wrap;font-size:13px}.t.e{background:var(--dg);color:#fff}.t.s{background:var(--ok);color:#fff}
+.box{max-width:340px;margin:12vh auto;display:grid;gap:10px;text-align:center}.box input{direction:ltr;text-align:left}
+.mut{color:var(--mut)}code{background:var(--sf);padding:0 5px;border-radius:5px;direction:ltr;display:inline-block}
+.s2{color:var(--ok)}.s4{color:var(--wn)}.s5{color:var(--dg)}
+aside{display:flex;flex-direction:column}
+.foot{margin-top:auto;padding-top:18px;text-align:center;font-size:12px;color:var(--mut);direction:ltr;line-height:1.8}.foot a{color:var(--ac);text-decoration:none;font-weight:600}.foot a:hover{text-decoration:underline}
+.docs{display:grid;grid-template-columns:190px minmax(0,1fr);gap:22px;align-items:start}
+.toc{position:sticky;top:64px;display:grid;gap:2px;max-height:calc(100vh - 80px);overflow:auto}
+.toc a{padding:5px 10px;border-radius:8px;color:var(--fg);text-decoration:none;font-size:13px}.toc a:hover{background:var(--sf);color:var(--ac)}
+#art{max-width:900px;line-height:1.9}#art h2{margin:34px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--bd);scroll-margin-top:64px}#art h2:first-child{margin-top:0}#art h3{margin:22px 0 8px}#art h4{margin:16px 0 6px}
+#art pre{direction:ltr;text-align:left;font-family:ui-monospace,Consolas,monospace;font-size:12.5px}#art th{position:static;cursor:default}#art li{margin:3px 0}
+.note{border-inline-start:3px solid var(--wn);background:var(--sf);padding:8px 12px;border-radius:8px;margin:12px 0}
+.ct{margin:10px 0}.ct pre{display:none}.ct[data-lang=js] pre.js,.ct[data-lang=dart] pre.dart,.ct[data-lang=curl] pre.curl{display:block}
+@media(max-width:760px){.docs{grid-template-columns:1fr}.toc{position:static;grid-auto-flow:column;overflow:auto;max-height:none}}
+.dg{display:grid;grid-template-columns:190px minmax(0,1fr);gap:14px}.dnav{display:grid;gap:2px;align-content:start;max-height:66vh;overflow:auto}.dnav .ni{justify-content:flex-start;gap:6px;font-size:12.5px}
+.mth{font-size:10px;font-weight:700;padding:1px 6px;border-radius:5px;background:var(--sf);border:1px solid var(--bd)}.mth.GET{color:var(--ok)}.mth.POST{color:var(--ac)}.mth.PATCH,.mth.PUT{color:var(--wn)}.mth.DELETE{color:var(--dg)}
+pre.code{background:var(--sf);border:1px solid var(--bd);border-radius:10px;padding:10px;white-space:pre-wrap;word-break:break-all;margin:0 0 8px}table.pt td{white-space:normal;max-width:none;vertical-align:top}
+.mini{padding:0 7px;margin-inline-start:3px}.fh{font-weight:600;cursor:pointer}.fi{padding-inline-start:10px}
+@media(max-width:760px){.dg{grid-template-columns:1fr}.dnav{grid-auto-flow:column;overflow:auto;max-height:none}}
+@media(max-width:760px){aside{position:fixed;top:51px;bottom:0;right:0;height:auto;z-index:6;transform:translateX(100%);transition:.2s}aside.open{transform:none}}
+@media(min-width:761px){#mn{display:none}}
+</style>
+</head>
+<body>
+<div id="app"></div><div id="toasts"></div>
+<dialog id="dlg"><h3 id="dt" style="margin-top:0"></h3><div id="mb"></div>
+<div class="row" style="margin:12px 0 0"><button class="p" id="ds">ذخیره</button><button id="dc" class="btn">بستن</button></div></dialog>
+<script>
+const B=location.pathname.replace(/\/(admin\/?)?$/,''),$=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const TY={text:'متن',number:'عدد',bool:'بولین',email:'ایمیل',phone:'شماره تماس',url:'URL',date:'تاریخ',json:'JSON',select:'انتخاب',relation:'رابطه',file:'فایل'};
+const RL=[['listRule','List / Search'],['viewRule','View'],['createRule','Create'],['updateRule','Update'],['deleteRule','Delete']];
+let VER='1.3.0',T=localStorage.lb_t||'',cols=[],folders=[],cur=null,view='',pg=1,sort='-created',flt='',list=[];
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const toast=(m,t='')=>{const e=document.createElement('div');e.className='t '+t;e.textContent=m;$('#toasts').append(e);setTimeout(()=>e.remove(),4500)};
+const er=e=>toast((e.message||'خطا')+(e.data&&Object.keys(e.data).length?'\n'+JSON.stringify(e.data,(k,v)=>k=='code'?undefined:v).slice(0,300):'')+(e.rid?'\n#'+e.rid:''),'e');
+const logout=()=>{T='';localStorage.removeItem('lb_t');login()};
+const api=async(p,m='GET',b)=>{const f=b instanceof FormData;const r=await fetch(B+'/api'+p,{method:m,headers:f?{Authorization:T}:{'Content-Type':'application/json',Authorization:T},body:b?(f?b:JSON.stringify(b)):undefined});
+ const j=r.status==204?{}:await r.json().catch(()=>({message:'پاسخ نامعتبر'}));if(r.status==401&&T&&!p.includes('auth-with'))logout();if(!r.ok){j.rid=r.headers.get('X-Request-Id');throw j}return j};
+function modal(t,render,save,btn='ذخیره'){$('#dlg').style.width='';$('#dt').textContent=t;render($('#mb'));$('#ds').style.display=save?'':'none';$('#ds').textContent=btn;
+ $('#ds').onclick=async()=>{try{await save();$('#dlg').close()}catch(e){er(e instanceof SyntaxError?{message:'JSON نامعتبر'}:e)}};$('#dlg').showModal()}
+$('#dc').onclick=()=>$('#dlg').close();
+const ask=(q,d='')=>prompt(q,d);
+document.documentElement.dataset.theme=localStorage.lb_th||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');
+
+/* ---------- auth / shell ---------- */
+function login(){
+ $('#app').innerHTML=`<div class="box"><h2>LiteBase</h2><input id="em" placeholder="ایمیل" autocomplete="username"><input id="pw" type="password" placeholder="رمز عبور" autocomplete="current-password"><button class="p" id="li">ورود</button><p class="mut" style="font-size:12px;margin:0">اولین ورود: ایمیل <code>admin@litebase.local</code> و رمز را از فایل <code>INITIAL_ADMIN.txt</code> داخل پوشه‌ی مخفی <code>.lbdata-…</code> کنار <code>index.php</code> بردارید (در File Manager گزینه‌ی Show Hidden Files را روشن کنید).</p></div>`;
+ const go=async()=>{try{const r=await api('/collections/_superusers/auth-with-password','POST',{identity:$('#em').value.trim(),password:$('#pw').value});T=r.token;localStorage.lb_t=T;r.record.mustChange?forceChange(r.record):main()}catch(e){er(e)}};
+ $('#li').onclick=go;$('#pw').onkeydown=e=>{if(e.key=='Enter')go()};$('#em').onkeydown=e=>{if(e.key=='Enter')$('#pw').focus()};
+}
+function forceChange(rec){
+ $('#app').innerHTML=`<div class="box"><h2>تغییر اجباری حساب</h2><p class="mut">برای امنیت، ایمیل و رمز پیش‌فرض را عوض کنید.</p><input id="ne" placeholder="ایمیل جدید" value="${esc(rec.email)}"><input id="np" type="password" placeholder="رمز جدید (حداقل ۱۰ کاراکتر، حروف و عدد)" autocomplete="new-password"><input id="nc2" type="password" placeholder="تکرار رمز جدید" autocomplete="new-password"><button class="p" id="ns">ذخیره و ورود</button></div>`;
+ $('#ns').onclick=async()=>{const email=$('#ne').value.trim(),pw=$('#np').value;try{await api('/collections/_superusers/records/'+rec.id,'PATCH',{email,password:pw,passwordConfirm:$('#nc2').value});const r=await api('/collections/_superusers/auth-with-password','POST',{identity:email,password:pw});T=r.token;localStorage.lb_t=T;toast('حساب به‌روزرسانی شد','s');main()}catch(e){er(e)}};
+}
+const dn=c=>c.displayName||c.name;
+async function load(){cols=(await api('/collections')).items;folders=(await api('/folders')).items;cur=cols.find(c=>c.id==cur?.id)||null}
+async function main(go){
+ try{await load()}catch(e){return logout()}
+ $('#app').innerHTML=`<div class="top"><button class="btn" id="mn">☰</button><b>LiteBase</b><span class="sp"></span><button class="btn" id="dc2">📖 راهنما</button><button class="btn" id="th">🌓</button><button class="btn" id="lo">خروج</button></div><div class="wrap"><aside id="sd"></aside><main id="mv"></main></div>`;
+ $('#lo').onclick=logout;$('#dc2').onclick=()=>show('docs');$('#mn').onclick=()=>$('#sd').classList.toggle('open');
+ $('#th').onclick=()=>{const t=document.documentElement.dataset.theme=='dark'?'light':'dark';document.documentElement.dataset.theme=t;localStorage.lb_th=t};
+ show(go||view||'home');
+}
+let fo=JSON.parse(localStorage.lb_fo||'{}');
+function nav(){
+ const q=($('#cq')?.value||'').toLowerCase();
+ const item=c=>`<button class="ni ${view=='c:'+c.id?'on':''}" data-v="c:${c.id}">${esc(dn(c))}<span class="badge">${c.type}</span></button>`,match=c=>dn(c).toLowerCase().includes(q);
+ const grp=folders.map(f=>{const items=cols.filter(c=>c.folder==f.slug&&match(c)),open=!fo[f.slug]||q;
+  return `<div><div class="ni fh" data-fo="${f.slug}"><span>${open?'📂':'📁'} ${esc(f.title)}</span><span><button class="btn mini" data-nf="${f.slug}" title="کالکشن جدید در این پوشه">+</button><button class="btn mini" data-ef="${f.slug}" title="تنظیمات پوشه">⋯</button></span></div>${open?`<div class="fi">${items.map(item).join('')||'<div class="mut" style="padding:4px 10px">خالی</div>'}</div>`:''}</div>`}).join('');
+ const loose=cols.filter(c=>!c.folder&&match(c));
+ $('#sd').innerHTML=`<input id="cq" class="w" placeholder="جستجوی کالکشن…" value="${esc(q)}"><div class="row" style="margin:8px 0 0"><button class="p" id="nc" style="flex:1">+ کالکشن</button><button class="btn" id="nfd" title="پوشه‌ی جدید (اپ مستقل)">📁+</button></div>
+ <div class="sl"><div class="grp">پوشه‌ها (اپ‌ها)</div>${grp||'<div class="mut" style="padding:6px">پوشه‌ای نیست</div>'}
+ ${loose.length||!folders.length?`<div class="grp">بدون پوشه</div>${loose.map(item).join('')||'<div class="mut" style="padding:6px">—</div>'}`:''}
+ </div><div class="ss"><div class="grp">سیستم</div>${[['settings','⚙ تنظیمات و OTP'],['logs','📜 کنسول لاگ'],['supers','👤 حساب مدیر'],['docs','📖 راهنمای کامل']].map(([k,l])=>`<button class="ni ${view==k?'on':''}" data-v="${k}">${l}</button>`).join('')}<div class="foot">made with 💙 <a href="https://bamamad.ir/" target="_blank" rel="noopener">ba mamad</a><div>LiteBase v<span class="ver">${VER}</span></div></div></div>`;
+ $('#nc').onclick=()=>colEditor(null);$('#nfd').onclick=()=>folderEditor(null);$('#cq').oninput=()=>{nav();$('#cq').focus()};
+ $$('[data-fo]').forEach(h=>h.onclick=e=>{if(e.target.closest('button'))return;fo[h.dataset.fo]=!fo[h.dataset.fo];localStorage.lb_fo=JSON.stringify(fo);nav()});
+ $$('[data-nf]').forEach(b=>b.onclick=()=>colEditor(null,b.dataset.nf));$$('[data-ef]').forEach(b=>b.onclick=()=>folderEditor(folders.find(f=>f.slug==b.dataset.ef)));
+ $$('[data-v]').forEach(b=>b.onclick=()=>{pg=1;sort='-created';flt='';show(b.dataset.v)});
+}
+function show(v){clearInterval(LT);view=v;if(v.startsWith('c:')){cur=cols.find(c=>c.id==v.slice(2))||null;if(!cur)view='home'}nav();$('#sd').classList.remove('open');
+ const fn={settings,logs,supers,docs}[view];fn?fn():(view.startsWith('c:')?recs():home())}
+function home(){$('#mv').innerHTML=`<div class="card"><h3>به LiteBase خوش آمدید</h3><p>از منوی کنار یک کالکشن انتخاب کنید یا بسازید. برای فعال‌سازی ورود با کد یک‌بارمصرف (ایمیل / بله / پیامک) به «تنظیمات و OTP» بروید.</p></div>`}
+
+/* ---------- collection editor (visual + rules + JSON) ---------- */
+function colEditor(c,fslug=''){
+ const o=c?{...JSON.parse(JSON.stringify(c)),name:dn(c)}:{name:'',folder:fslug,type:'base',fields:[],listRule:null,viewRule:null,createRule:null,updateRule:null,deleteRule:null};let tab=0;
+ const clean=()=>{const x={...o};delete x.id;delete x.created;delete x.displayName;return x};
+ const authCs=()=>cols.filter(x=>x.type=='auth'&&(x.folder||'')==(o.folder||'')).map(x=>x.name);
+ const own=(k,f)=>k=='createRule'?`@request.auth.id != "" && @request.body.${f} = @request.auth.id`:`@request.auth.id != "" && ${f} = @request.auth.id`;
+ modal(c?'ویرایش کالکشن':'کالکشن جدید',b=>{
+  const owners=()=>o.fields.filter(f=>f.type=='relation'&&authCs().includes(f.collection)&&!((f.maxSelect||1)>1)).map(f=>f.name);
+  const mode=(k)=>{const v=o[k];if(v===null)return'null';if(v==='')return'pub';if(v=='@request.auth.id != ""')return'auth';if(o.type=='auth'&&v=='id = @request.auth.id')return'self';const f=owners().find(f=>v==own(k,f));return f?'own:'+f:'custom'};
+  const draw=()=>{
+   const fh=o.fields.map((f,i)=>`<div class="fr" data-i="${i}"><input data-k="name" placeholder="نام فیلد" value="${esc(f.name)}">
+    <select data-k="type">${Object.entries(TY).map(([k,v])=>`<option value="${k}" ${f.type==k?'selected':''}>${v}</option>`).join('')}</select>
+    ${f.type=='select'?`<input data-k="values" placeholder="مقادیر با کاما" value="${esc((f.values||[]).join(','))}">`:''}
+    ${f.type=='relation'?`<select data-k="collection"><option value="">— مقصد —</option>${cols.filter(x=>(x.folder||'')==(o.folder||'')).map(x=>`<option value="${esc(x.name)}" ${f.collection==x.name?'selected':''}>${esc(dn(x))}</option>`).join('')}</select>`:''}
+    ${['select','relation','file'].includes(f.type)?`<input data-k="maxSelect" type="number" min="1" style="width:62px" title="بیشتر از ۱ = چندتایی" value="${f.maxSelect||1}">`:''}
+    ${f.type=='relation'?`<label><input type="checkbox" data-k="cascadeDelete" ${f.cascadeDelete?'checked':''}> Cascade</label>`:''}
+    ${f.type=='file'?`<input data-k="mimeTypes" placeholder="mime ها" value="${esc((f.mimeTypes||[]).join(','))}"><input data-k="maxSize" type="number" style="width:92px" title="بایت" value="${f.maxSize||5242880}"><label><input type="checkbox" data-k="protected" ${f.protected?'checked':''}> Protected</label>`:''}
+    ${f.type=='phone'?`<label><input type="checkbox" data-k="mobileOnly" ${f.mobileOnly?'checked':''}> فقط موبایل (۰۹…)</label>`:''}<label><input type="checkbox" data-k="required" ${f.required?'checked':''}> الزامی</label><label><input type="checkbox" data-k="unique" ${f.unique?'checked':''}> یکتا</label>
+    <button class="d btn" data-x="${i}">×</button></div>`).join('');
+   const rh=RL.map(([k,t])=>{const m=mode(k),opts=[['null','🔒 فقط سوپریوزر'],['pub','🌐 همه'],['auth','👤 کاربران واردشده'],...(o.type=='auth'&&k!='createRule'?[['self','🙋 فقط خود کاربر (id = @request.auth.id)']]:[]),...owners().map(f=>['own:'+f,'🙋 فقط مالک ('+f+')']),['custom','✏️ سفارشی']];
+    return `<div class="fg"><label>${t}</label><select data-r="${k}">${opts.map(([v,l])=>`<option value="${v}" ${m==v?'selected':''}>${l}</option>`).join('')}</select>${m=='custom'?`<input class="ltr mono" data-r="${k}" value="${esc(o[k])}" placeholder='@request.auth.id != "" && owner = @request.auth.id'>`:''}</div>`}).join('');
+   b.innerHTML=`<div class="row"><input id="cn" placeholder="نام کالکشن (مثلاً posts)" value="${esc(o.name)}"><select id="ct" ${c?'disabled':''}><option value="base">Base</option><option value="auth">Auth (کاربران)</option></select><select id="cf" ${c?'disabled':''} title="پوشه (اپ)"><option value="">بدون پوشه</option>${folders.map(f=>`<option value="${f.slug}">📁 ${esc(f.title)}</option>`).join('')}</select></div>
+   <div class="tabs">${['فیلدها','دسترسی‌ها (Rules)','کد (JSON)'].map((t,i)=>`<button data-t="${i}" class="${tab==i?'on':''}">${t}</button>`).join('')}</div>
+   ${tab==0?`<p class="mut">${o.type=='auth'?'فیلدهای داخلی: id, email, password, verified, emailVisibility. برای OTP بله/پیامک یک فیلد «شماره تماس» با نام phone اضافه کنید (دکمه‌ی پایین).':'فیلدهای داخلی: id, created, updated'}</p>${o.type=='auth'?`<div class="chk"><input type="checkbox" id="osg" ${o.options&&o.options.otpSignup?'checked':''}><label for="osg"><b>ثبت‌نام با OTP:</b> کاربر جدید فقط با شماره (یا ایمیل) و کد یک‌بارمصرف، بدون ایمیل و رمز، حساب می‌سازد و بعداً پروفایلش را کامل می‌کند</label></div>`:''}${fh}<button class="btn" id="af">+ فیلد جدید</button> ${o.type=='auth'&&!o.fields.some(f=>f.type=='phone')?'<button class="btn" id="ap">+ فیلد شماره تماس (phone)</button>':''}`
+    :tab==1?`<p class="mut">بدون نیاز به کدنویسی: یکی از حالت‌ها را انتخاب کنید. برای شرط دلخواه «سفارشی» را بزنید.</p>${rh}`
+    :`<p class="mut">ویرایش مستقیم تنظیمات کالکشن به‌صورت JSON.</p><textarea id="js" class="mono" style="min-height:300px">${esc(JSON.stringify(clean(),null,2))}</textarea>`}`;
+   $('#ct').value=o.type;$('#cf').value=o.folder||''};
+  const sync=()=>{if(tab==2&&$('#js'))Object.assign(o,JSON.parse($('#js').value))};
+  b.onclick=e=>{const t=e.target;try{if(t.dataset.t!=null){sync();tab=+t.dataset.t;draw()}else if(t.dataset.x!=null){o.fields.splice(+t.dataset.x,1);draw()}else if(t.id=='af'){o.fields.push({name:'',type:'text',required:false,unique:false});draw()}else if(t.id=='ap'){o.fields.push({name:'phone',type:'phone',required:false,unique:true,mobileOnly:true});draw()}}catch(x){er({message:'JSON نامعتبر'})}};
+  b.oninput=b.onchange=e=>{const t=e.target,fr=t.closest('.fr'),k=t.dataset.k;
+   if(t.id=='cn')o.name=t.value;else if(t.id=='ct'){o.type=t.value;if(e.type=='change')draw()}else if(t.id=='cf'){o.folder=t.value;if(e.type=='change')draw()}else if(t.id=='osg'){if(!o.options||Array.isArray(o.options))o.options={};o.options.otpSignup=t.checked}
+   else if(fr&&k){const f=o.fields[fr.dataset.i];f[k]=t.type=='checkbox'?t.checked:(k=='values'||k=='mimeTypes')?t.value.split(',').map(s=>s.trim()).filter(Boolean):t.value;if(k=='type'&&e.type=='change')draw()}
+   else if(t.dataset.r){const r=t.dataset.r;if(t.tagName=='SELECT'){const v=t.value;o[r]=v=='null'?null:v=='pub'?'':v=='auth'?'@request.auth.id != ""':v=='self'?'id = @request.auth.id':v.startsWith('own:')?own(r,v.slice(4)):(o[r]||'');draw()}else o[r]=t.value}};
+  b._sync=sync;draw();
+ },async()=>{$('#mb')._sync();const res=c?await api('/collections/'+c.id,'PATCH',o):await api('/collections','POST',o);await load();toast('ذخیره شد','s');show('c:'+res.id)});
+ if(c){const d=document.createElement('button');d.className='d btn';d.textContent='حذف کالکشن';d.style.marginTop='12px';
+  d.onclick=async()=>{if(confirm('کالکشن و تمام رکوردهایش حذف شود؟'))try{await api('/collections/'+c.id,'DELETE');$('#dlg').close();cur=null;await load();show('home')}catch(e){er(e)}};$('#mb').append(d)}
+}
+
+/* ---------- record form ---------- */
+const label=(c,r)=>{const f=c.fields.find(f=>f.type=='text'||f.type=='email');return(f&&r[f.name])||r.email||r.id};
+async function recForm(r){
+ const c=cur,rel={};
+ for(const f of c.fields.filter(f=>f.type=='relation')){const rc=cols.find(x=>x.name==f.collection);rel[f.name]=[];if(rc)try{rel[f.name]=(await api(`/collections/${rc.id}/records?perPage=200`)).items.map(i=>[i.id,label(rc,i)])}catch(e){}}
+ const inp=f=>{const v=r?.[f.name]??'',a=`data-f="${f.name}"`,mu=(f.maxSelect||1)>1;
+  if(f.type=='bool')return `<input type="checkbox" ${a} ${v?'checked':''}>`;
+  if(f.type=='json')return `<textarea class="mono" ${a}>${esc(v===''?'':JSON.stringify(v,null,1))}</textarea>`;
+  if(f.type=='file')return `<input type="file" ${a} ${mu?'multiple':''}><div class="mut">${[].concat(v||[]).map(esc).join(', ')}${v&&v.length?' — فایل جدید جایگزین می‌شود':''}</div>`;
+  if(f.type=='select'||f.type=='relation'){const opts=f.type=='select'?(f.values||[]).map(x=>[x,x]):rel[f.name].map(([id,l])=>[id,l+' ('+id+')']),cu=[].concat(v||[]);
+   return `<select ${a} ${mu?'multiple style="height:110px"':''}>${mu?'':'<option value=""></option>'}${opts.map(([id,l])=>`<option value="${esc(id)}" ${cu.includes(id)?'selected':''}>${esc(l)}</option>`).join('')}</select>`}
+  return `<input ${a} type="${f.type=='number'?'number':f.type=='phone'?'tel':'text'}" ${f.type=='number'?'step="any"':''} class="ltr" value="${esc(v)}" ${f.type=='date'?'placeholder="2026-01-31 12:00:00"':f.type=='phone'?'placeholder="09171234567 یا +989171234567"':''}>`};
+ const auth=c.type=='auth'?['email','password','passwordConfirm'].map(k=>`<div class="fg"><label>${k}${r&&k!='email'?' (خالی = بدون تغییر)':''}</label><input class="ltr" data-f="${k}" type="${k=='email'?'text':'password'}" value="${k=='email'?esc(r?.email):''}"></div>`).join(''):'';
+ modal(r?'ویرایش رکورد':'رکورد جدید',b=>{b.innerHTML=`<div class="g2">${auth}${c.fields.map(f=>`<div class="fg"><label>${esc(f.name)} · ${TY[f.type]}${f.required?' *':''}</label>${inp(f)}</div>`).join('')}</div>`},async()=>{
+  const o={},fd=new FormData();let hf=false;
+  $$('#mb [data-f]').forEach(el=>{const k=el.dataset.f,f=c.fields.find(x=>x.name==k);
+   if(el.type=='file'){if(el.files.length){hf=true;[...el.files].forEach(x=>fd.append(k,x))}return}
+   let v=el.type=='checkbox'?el.checked:el.multiple?[...el.selectedOptions].map(x=>x.value):el.value;
+   if(f?.type=='number')v=v===''?null:+v;if(f?.type=='json')v=v.trim()===''?null:JSON.parse(v);
+   if(k.startsWith('password')&&v==='')return;o[k]=v});
+  let body=o;if(hf){for(const[k,v]of Object.entries(o)){if(Array.isArray(v))v.forEach(x=>fd.append(k,x));else if(v!==null)fd.append(k,typeof v=='object'?JSON.stringify(v):v)}body=fd}
+  if(r)await api(`/collections/${c.id}/records/${r.id}`,'PATCH',body);else await api(`/collections/${c.id}/records`,'POST',body);toast('ذخیره شد','s');recs()});
+ if(r){const d=document.createElement('button');d.className='d btn';d.textContent='حذف رکورد';d.style.marginTop='10px';
+  d.onclick=async()=>{if(confirm('حذف شود؟'))try{await api(`/collections/${c.id}/records/${r.id}`,'DELETE');$('#dlg').close();recs()}catch(e){er(e)}};$('#mb').append(d)}
+}
+
+/* ---------- records ---------- */
+async function recs(){
+ const c=cur,rels=c.fields.filter(f=>f.type=='relation').map(f=>f.name);let d;
+ try{d=await api(`/collections/${c.id}/records?page=${pg}&perPage=20&sort=${encodeURIComponent(sort)}&filter=${encodeURIComponent(flt)}&expand=${rels}`)}catch(e){er(e);d={items:[],totalItems:0,totalPages:1}}
+ list=d.items;const ks=['id',...(c.type=='auth'?['email','verified']:[]),...c.fields.map(f=>f.name),'created'];
+ const cell=(r,k)=>{const f=c.fields.find(f=>f.name==k),v=r[k];if(f?.type=='relation'){const rc=cols.find(x=>x.name==f.collection),x=r.expand?.[k];return x&&rc?(Array.isArray(x)?x.map(i=>label(rc,i)).join(', '):label(rc,x)):[].concat(v||[]).join(', ')}
+  return typeof v=='boolean'?(v?'✓':'✗'):Array.isArray(v)?v.join(', '):typeof v=='object'&&v?JSON.stringify(v):v};
+ $('#mv').innerHTML=`<div class="row"><h2 style="margin:0">${esc(dn(c))}</h2>${c.folder?`<span class="badge">📁 ${esc(folders.find(f=>f.slug==c.folder)?.title||c.folder)}</span>`:''}<span class="badge">${c.type}</span><span class="sp" style="flex:1"></span><button class="btn" id="ap">{ } API</button><button class="btn" id="cs">⚙ ساختار و دسترسی</button><button class="p" id="nr">+ رکورد جدید</button></div>
+ <div class="row"><input id="fl" class="ltr mono" style="flex:1;min-width:200px" placeholder='فیلتر: title ~ "abc" && created > "2026-01-01"' value="${esc(flt)}"><button class="btn" id="fb">جستجو</button></div>
+ <div class="sc"><table><tr>${ks.map(k=>`<th data-s="${k}">${esc(k)}${sort==k?' ▲':sort=='-'+k?' ▼':''}</th>`).join('')}</tr>
+ ${list.map((r,i)=>`<tr class="r" data-e="${i}">${ks.map(k=>`<td>${esc(cell(r,k))}</td>`).join('')}</tr>`).join('')}</table>${list.length?'':'<p class="mut" style="padding:14px">رکوردی وجود ندارد.</p>'}</div>
+ <div class="row" style="margin-top:12px"><button class="btn" id="pv" ${pg<=1?'disabled':''}>قبلی</button><span class="mut">صفحه ${d.page||1} از ${Math.max(1,d.totalPages||1)} — ${d.totalItems} رکورد</span><button class="btn" id="nx" ${pg>=(d.totalPages||1)?'disabled':''}>بعدی</button></div>`;
+ $('#cs').onclick=()=>colEditor(c);$('#nr').onclick=()=>recForm(null);
+ $('#fb').onclick=()=>{flt=$('#fl').value;pg=1;recs()};$('#fl').onkeydown=e=>{if(e.key=='Enter')$('#fb').click()};
+ $('#pv').onclick=()=>{pg--;recs()};$('#nx').onclick=()=>{pg++;recs()};
+ $$('th[data-s]').forEach(t=>t.onclick=()=>{const k=t.dataset.s;sort=sort==k?'-'+k:k;pg=1;recs()});
+ $$('tr[data-e]').forEach(t=>t.onclick=()=>recForm(list[t.dataset.e]));
+ $('#ap').onclick=()=>apiDocs(c);
+}
+
+/* ---------- folders (apps) ---------- */
+function folderEditor(f){
+ const base=sl=>location.origin+B+'/f/'+sl;
+ modal(f?'پوشه: '+f.title:'پوشه‌ی جدید (اپ)',b=>{b.innerHTML=`<p class="mut">هر پوشه یک «اپ» مستقل است: کالکشن‌ها و کاربرانش از اپ‌های دیگر جدا هستند و نام کالکشن‌ها در پوشه‌های مختلف می‌تواند تکراری باشد (مثلاً products).</p>
+  <div class="fg"><label>عنوان (فارسی هم می‌شود)</label><input id="ft" value="${esc(f?.title)}" placeholder="اپ فروشگاه اپل"></div>
+  <div class="fg"><label>شناسه‌ی لاتین (slug) — در آدرس API می‌آید${f?' — غیرقابل تغییر':''}</label><input id="fs" class="ltr" value="${esc(f?.slug)}" ${f?'disabled':''} placeholder="appleshop"></div>
+  <div class="fg"><label>Base URL این اپ برای SDK</label><input id="fb" class="ltr mono" readonly value="${f?base(f.slug):base('slug')}"></div>
+  <p class="mut">در اپ موبایل: <code>new PocketBase('${esc(f?base(f.slug):base('slug'))}')</code>. کاربران ثبت‌شده در این پوشه فقط به کالکشن‌های همین پوشه دسترسی دارند؛ توکنشان در پوشه‌های دیگر «مهمان» حساب می‌شود.</p>`;
+  $('#fs').oninput=()=>{if(!f)$('#fb').value=base($('#fs').value||'slug')}},async()=>{
+  if(f)await api('/folders/'+f.slug,'PATCH',{title:$('#ft').value});else await api('/folders',"POST",{title:$('#ft').value,slug:$('#fs').value});
+  await load();toast('ذخیره شد','s');nav()});
+ if(f){const d=document.createElement('button');d.className='d btn';d.textContent='حذف پوشه (فقط وقتی خالی است)';d.style.marginTop='12px';
+  d.onclick=async()=>{if(confirm('پوشه حذف شود؟'))try{await api('/folders/'+f.slug,'DELETE');$('#dlg').close();await load();show('home')}catch(e){er(e)}};$('#mb').append(d)}
+}
+
+/* ---------- API docs (PocketBase style) ---------- */
+async function apiDocs(c){
+ let OS=null;try{OS=await api('/settings')}catch(e){}
+ const BASE=location.origin+B+(c.folder?'/f/'+c.folder:''),N=dn(c),P='/api/collections/'+N,isA=c.type=='auth';
+ const rt=r=>r===null?'فقط سوپریوزر (قفل)':r===''?'همه (عمومی)':'شرط: '+r;
+ const ex=f=>{const o={text:'test',number:123,bool:true,email:'test@example.com',phone:'+989171234567',url:'https://example.com',date:'2022-01-01 10:00:00.123Z',json:{},select:(f.values||['option1'])[0],relation:'RELATION_RECORD_ID',file:'filename.jpg'}[f.type];return(f.maxSelect||1)>1&&['select','relation','file'].includes(f.type)?[o]:o};
+ const rec={id:'RECORD_ID',collectionId:c.id,collectionName:N,created:'2022-01-01 01:00:00.123Z',updated:'2022-01-01 23:59:59.456Z',...(isA?{email:'test@example.com',emailVisibility:true,verified:true}:{}),...Object.fromEntries(c.fields.map(f=>[f.name,ex(f)]))};
+ const data={...(isA?{email:'test@example.com',emailVisibility:true,password:'12345678',passwordConfirm:'12345678'}:{}),...Object.fromEntries(c.fields.map(f=>[f.name,ex(f)]))};
+ const E=(s,m,d={})=>({status:s,message:m,data:d}),req={code:'validation_required',message:'Missing required value.'};
+ const rf=(c.fields.find(f=>f.required)||c.fields[0]||{name:'field'}).name;
+ const TL={text:'String',number:'Number',bool:'Boolean',email:'String (email)',phone:'String (+98…)',url:'String (URL)',date:'String (date)',json:'JSON',select:'String',relation:'String (record id)',file:'File'};
+ const fb=c.fields.map(f=>{const mu=(f.maxSelect||1)>1&&['select','relation','file'].includes(f.type);return[f.name,(mu?'Array<':'')+TL[f.type]+(mu?'>':'')+(f.required?' • الزامی':''),(f.type=='select'?'مقادیر مجاز: '+(f.values||[]).join(', ')+'. ':'')+(f.type=='relation'?'ارجاع به کالکشن '+f.collection.replace(/^.*__/,'')+'. ':'')+(f.unique?'یکتا. ':'')+(f.type=='phone'?'قالب‌های 9171234567 و 09171234567 و +989171234567 پذیرفته و به +989171234567 یکسان می‌شود. ':'')+(f.type=='file'?'multipart/form-data؛ حداکثر '+Math.round((f.maxSize||5242880)/1048576)+'MB. ':'')]});
+ const ab=isA?[['email','String • الزامی (هنگام ساخت)','ایمیل یکتای کاربر'],['emailVisibility','Boolean','نمایش ایمیل برای دیگران'],['password','String • الزامی','۸ تا ۷۲ کاراکتر'],['passwordConfirm','String • الزامی','باید با password برابر باشد']]:[];
+ const rd=(code,t,j)=>({c:code,t,j}),R403=rd(403,'عدم دسترسی',E(403,'Only superusers can perform this action.')),R404=rd(404,'پیدا نشد',E(404,"The requested resource wasn't found."));
+ const idp=[['collectionIdOrName','String','شناسه یا نام کالکشن ('+N+')']],rp=[...idp,['id','String','شناسه‌ی رکورد']];
+ const eq=[['expand','String','باز کردن رابطه‌ها (تا ۶ سطح)، مثال: rel1,rel2.sub'],['fields','String','فیلدهای خروجی، مثال: *,expand.rel.name']];
+ const J=o=>JSON.stringify(o,null,2),jb=`const data = ${J(data)};`,db=`final body = <String, dynamic>${J(data)};`;
+ const nodoc=(k,t,m,p,d,o={})=>({k,t,m,p,d,pp:idp,q:[],b:[],res:[],js:'',dart:'',...o});
+ const acts=[
+ {k:'list',t:'List / Search',m:'GET',p:P+'/records',qs:'?page=1&perPage=30&sort=-created',auth:1,d:`فهرست صفحه‌بندی‌شده‌ی رکوردها با مرتب‌سازی و فیلتر. دسترسی (listRule): ${rt(c.listRule)}`,pp:idp,
+  q:[['page','Number','شماره‌ی صفحه (پیش‌فرض ۱)'],['perPage','Number','تعداد در هر صفحه (پیش‌فرض ۳۰، حداکثر ۱۰۰۰)'],['sort','String','مثال: -created,id — پیشوند - نزولی است. @random و @rowid هم مجاز است.'],['filter','String',"مثال: (title~'abc' && created>'2022-01-01'). عملگرها: = != > >= < <= ~ !~ و ?= ?!= ?> ?>= ?< ?<= ?~ ?!~ (برای فیلدهای چندتایی). کامنت // هم مجاز است."],...eq,['skipTotal','Boolean','اگر true باشد totalItems و totalPages برابر -1 می‌شوند (سریع‌تر)']],b:[],
+  res:[rd(200,'موفق',{page:1,perPage:30,totalItems:1,totalPages:1,items:[rec]}),rd(400,'فیلتر یا مرتب‌سازی نامعتبر',E(400,'Something went wrong while processing your request. Invalid filter.')),R403],
+  js:`const result = await pb.collection('${N}').getList(1, 30, {\n  filter: 'created >= "2022-01-01 00:00:00"',\n  sort: '-created',\n});\n\n// all records\nconst all = await pb.collection('${N}').getFullList({ sort: '-created' });\n\n// first match\nconst one = await pb.collection('${N}').getFirstListItem('someField="test"');`,
+  dart:`final result = await pb.collection('${N}').getList(\n  page: 1,\n  perPage: 30,\n  filter: 'created >= "2022-01-01 00:00:00"',\n  sort: '-created',\n);\n\nfinal all = await pb.collection('${N}').getFullList(sort: '-created');\n\nfinal one = await pb.collection('${N}').getFirstListItem('someField="test"');`},
+ {k:'view',t:'View',m:'GET',p:P+'/records/:id',auth:1,d:`مشاهده‌ی یک رکورد. دسترسی (viewRule): ${rt(c.viewRule)}`,pp:rp,q:eq,b:[],res:[rd(200,'موفق',rec),R403,R404],
+  js:`const record = await pb.collection('${N}').getOne('RECORD_ID', {\n  expand: 'relField1,relField2.subRelField',\n});`,dart:`final record = await pb.collection('${N}').getOne('RECORD_ID',\n  expand: 'relField1,relField2.subRelField',\n);`},
+ {k:'create',t:'Create',m:'POST',p:P+'/records',auth:1,ex:data,d:`ساخت رکورد جدید. دسترسی (createRule): ${rt(c.createRule)}. برای فیلد فایل از multipart/form-data استفاده کنید.`,pp:idp,q:eq,b:[['id','String','اختیاری — ۱۵ کاراکتر [a-zA-Z0-9]'],...ab,...fb],
+  res:[rd(200,'موفق',rec),rd(400,'خطای اعتبارسنجی',E(400,'Failed to create record.',{[rf]:req})),R403,rd(404,'کالکشن پیدا نشد',E(404,"The requested resource wasn't found. Missing collection context."))],
+  js:`${jb}\n\nconst record = await pb.collection('${N}').create(data);`,dart:`${db}\n\nfinal record = await pb.collection('${N}').create(body: body);`},
+ {k:'update',t:'Update',m:'PATCH',p:P+'/records/:id',auth:1,ex:data,d:`ویرایش رکورد (فقط فیلدهای ارسال‌شده). دسترسی (updateRule): ${rt(c.updateRule)}`,pp:rp,q:eq,b:[...(isA?[['oldPassword','String','برای تغییر رمز توسط خود کاربر الزامی است'],...ab.map(x=>[x[0],x[1].replace(' • الزامی',''),x[2]])]:[]),...fb.map(x=>[x[0],x[1].replace(' • الزامی',''),x[2]])],
+  res:[rd(200,'موفق',rec),rd(400,'خطای اعتبارسنجی',E(400,'Failed to update record.',{[rf]:{code:'validation_invalid_value',message:'Invalid value.'}})),R403,R404],
+  js:`${jb}\n\nconst record = await pb.collection('${N}').update('RECORD_ID', data);`,dart:`${db}\n\nfinal record = await pb.collection('${N}').update('RECORD_ID', body: body);`},
+ {k:'delete',t:'Delete',m:'DELETE',p:P+'/records/:id',auth:1,d:`حذف رکورد. دسترسی (deleteRule): ${rt(c.deleteRule)}`,pp:rp,q:[],b:[],
+  res:[rd(204,'موفق (بدون بدنه)',null),rd(400,'رکورد در یک رابطه‌ی الزامی استفاده شده',E(400,'Failed to delete record. Make sure that the record is not part of a required relation reference.')),R403,R404],
+  js:`await pb.collection('${N}').delete('RECORD_ID');`,dart:`await pb.collection('${N}').delete('RECORD_ID');`},
+ {k:'batch',t:'Batch',m:'POST',p:'/api/batch',auth:1,ex:{requests:[{method:'POST',url:P+'/records',body:data}]},d:'اجرای چند درخواست رکورد در یک تراکنش. باید در «تنظیمات» فعال شود؛ در غیر این صورت ۴۰۳ برمی‌گردد.',pp:[],q:[],b:[['requests','Array','هر مورد: method (POST/PATCH/PUT/DELETE)، url، body']],
+  res:[rd(200,'موفق',[{status:200,body:rec}]),rd(400,'یکی از درخواست‌ها شکست خورد',E(400,'Batch transaction failed.',{requests:{0:{code:'batch_request_failed',message:'Batch request failed.',response:E(400,'Failed to create record.',{[rf]:req})}}})),rd(403,'Batch غیرفعال است',E(403,'Batch requests are not allowed.'))],
+  js:`const batch = pb.createBatch();\n\nbatch.collection('${N}').create(data);\n\nconst result = await batch.send();`,dart:`final batch = pb.createBatch();\n\nbatch.collection('${N}').create(body: body);\n\nfinal result = await batch.send();`},
+ {k:'rt',t:'Realtime',m:'GET',p:'/api/realtime',d:'اتصال SSE و اشتراک رویدادهای create/update/delete (POST /api/realtime با clientId و subscriptions). روی هاست اشتراکی هر اتصال حدود ۲۵ ثانیه باز می‌ماند و SDK خودکار دوباره وصل می‌شود.',pp:[],q:[],b:[['clientId','String • الزامی','از رویداد PB_CONNECT'],['subscriptions','Array','مثال: ["'+N+'/*"] یا ["'+N+'/RECORD_ID"]']],
+  res:[rd(204,'اشتراک ثبت شد (بدنه‌ی POST)',null),rd(400,'clientId ارسال نشده',E(400,'Something went wrong while processing your request.',{clientId:req})),rd(403,'احراز هویت با اتصال اولیه یکی نیست',E(403,"The current and the previous request authorization don't match.")),rd(404,'clientId نامعتبر',E(404,'Missing or invalid client id.'))],
+  js:`pb.collection('${N}').subscribe('*', function (e) {\n  console.log(e.action); // create | update | delete\n  console.log(e.record);\n});\n\n// unsubscribe\npb.collection('${N}').unsubscribe('*');`,dart:`pb.collection('${N}').subscribe('*', (e) {\n  print(e.action);\n  print(e.record);\n});\n\npb.collection('${N}').unsubscribe('*');`}];
+ if(isA){const tok={token:'JWT_TOKEN',record:rec},b400=(m,d)=>rd(400,'خطا',E(400,m,d)),v=(f,code,m)=>({[f]:{code:'validation_'+code,message:m}}),T429=rd(429,'تعداد درخواست زیاد',E(429,'Too Many Requests.')),mail=(f,m)=>rd(400,'خطای اعتبارسنجی',E(400,'An error occurred while validating the submitted data.',v(f,m,m=='is_email'?'Must be a valid email address.':'Missing required value.'))),
+  tkn=rd(400,'توکن نامعتبر یا منقضی',E(400,'An error occurred while validating the submitted data.',v('token','invalid_token','Invalid or expired token.'))),
+  na=rd(401,'توکن ارسال نشده',E(401,'The request requires valid record authorization token to be set.'));
+ acts.push(
+ {k:'methods',t:'Auth methods',m:'GET',p:P+'/auth-methods',d:'روش‌های ورود فعال این کالکشن (رمز، OTP و کانال‌های ارسال).',pp:idp,q:[],b:[],res:[rd(200,'موفق',{password:{enabled:true,identityFields:['email']},oauth2:{enabled:false,providers:[]},mfa:{enabled:false,duration:0},otp:{enabled:true,duration:180,length:6,channels:['email','bale','sms'],signup:false}})],js:`const methods = await pb.collection('${N}').listAuthMethods();`,dart:`final methods = await pb.collection('${N}').listAuthMethods();`},
+ {k:'pw',t:'Auth with password',m:'POST',p:P+'/auth-with-password',ex:{identity:'test@example.com',password:'12345678'},d:'ورود با ایمیل (یا identityField) و رمز. توکن بدون کتابخانه هم با هدر Authorization ارسال می‌شود.',pp:idp,q:eq,b:[['identity','String • الزامی','ایمیل (یا مقدار فیلد یکتای identityField)'],['password','String • الزامی','رمز عبور'],['identityField','String','پیش‌فرض email؛ مثلاً phone']],
+  res:[rd(200,'موفق',tok),rd(400,'ورودی ناقص',E(400,'An error occurred while submitting the form.',v('password','required','Missing required value.'))),rd(400,'ایمیل یا رمز اشتباه',E(400,'Failed to authenticate.')),T429],
+  js:`const authData = await pb.collection('${N}').authWithPassword('test@example.com', '12345678');\n\nconsole.log(pb.authStore.isValid);\nconsole.log(pb.authStore.token);\nconsole.log(pb.authStore.record.id);\n\n// logout\npb.authStore.clear();`,dart:`final authData = await pb.collection('${N}').authWithPassword('test@example.com', '12345678');\n\nprint(pb.authStore.isValid);\nprint(pb.authStore.token);\nprint(pb.authStore.record?.id);\n\npb.authStore.clear();`},
+ {k:'refresh',t:'Auth refresh',m:'POST',p:P+'/auth-refresh',auth:1,d:'تمدید توکن کاربر واردشده (توکن را در هدر Authorization بفرستید).',pp:idp,q:eq,b:[],res:[rd(200,'موفق',tok),na,rd(403,'توکن متعلق به این کالکشن نیست',E(403,'The authorized record model is not allowed to perform this action.'))],js:`const authData = await pb.collection('${N}').authRefresh();`,dart:`final authData = await pb.collection('${N}').authRefresh();`},
+ {k:'otpguide',t:'📘 راهنمای OTP',m:'POST',p:P+'/request-otp',d:'مراحل کامل ارسال کد و تأیید آن و پیام‌هایی که LiteBase برمی‌گرداند — مخصوص توسعه‌دهنده‌ی اپ.',pp:[],q:[],b:[],res:[],html:lg=>otpGuide(lg)},
+ {k:'otpreq',t:'Request OTP',m:'POST',p:P+'/request-otp',ex:{phone:'09123456789'},d:'ارسال کد یک‌بارمصرف. با email از ایمیل (جیمیل/SMTP)، با phone از بله یا پیامک (طبق تنظیمات) و با channel (email | bale | sms) کانال را مشخص کنید. برای کاربر ناموجود هم otpId برمی‌گردد.',pp:idp,q:[],b:[['email','String','برای ارسال با ایمیل'],['phone','String','برای بله/پیامک؛ فیلد «شماره تماس» (phone) در کالکشن لازم است'],['channel','String','email | bale | sms (اختیاری)']],
+  res:[rd(200,'موفق',{otpId:'OTP_ID'}),mail('email','is_email'),rd(400,'کانال تنظیم نشده',E(400,'Failed to send the OTP message. The bale channel is not configured.')),rd(429,'درخواست بیش از حد',E(429,"You've send too many OTP requests, please try again later."))],
+  js:`// email\nconst result = await pb.collection('${N}').requestOTP('test@example.com');\n// result.otpId\n\n// phone (Bale / SMS) — LiteBase extension\nconst r = await pb.send('${P}/request-otp', {\n  method: 'POST',\n  body: { phone: '09123456789' },\n});`,
+  dart:`// email\nfinal result = await pb.collection('${N}').requestOTP('test@example.com');\n\n// phone (Bale / SMS) — LiteBase extension\nfinal r = await pb.send('${P}/request-otp',\n  method: 'POST',\n  body: {'phone': '09123456789'},\n);`},
+ {k:'otp',t:'Auth with OTP',m:'POST',p:P+'/auth-with-otp',ex:{otpId:'OTP_ID',password:'123456'},d:'ورود با کد یک‌بارمصرف. اعتبار پیش‌فرض ۱۸۰ ثانیه و حداکثر ۵ تلاش.',pp:idp,q:eq,b:[['otpId','String • الزامی','از request-otp'],['password','String • الزامی','کد دریافتی']],
+  res:[rd(200,'موفق — meta.isNew=true یعنی حساب همین الان ساخته شد (ثبت‌نام با OTP)',{...tok,meta:{isNew:false}}),rd(400,'ورودی ناقص',E(400,'Failed to authenticate.',v('otpId','required','Missing required value.'))),rd(400,'کد اشتباه/منقضی',E(400,'Failed to authenticate.')),T429],
+  js:`const authData = await pb.collection('${N}').authWithOTP('OTP_ID', '123456');`,dart:`final authData = await pb.collection('${N}').authWithOTP('OTP_ID', '123456');`},
+ {k:'rv',t:'Request verification',m:'POST',p:P+'/request-verification',ex:{email:'test@example.com'},d:'ارسال ایمیل تأیید حساب. همیشه ۲۰۴ برمی‌گرداند.',pp:idp,q:[],b:[['email','String • الزامی','ایمیل کاربر']],res:[rd(204,'موفق',null),mail('email','required')],js:`await pb.collection('${N}').requestVerification('test@example.com');`,dart:`await pb.collection('${N}').requestVerification('test@example.com');`},
+ {k:'cv',t:'Confirm verification',m:'POST',p:P+'/confirm-verification',ex:{token:'TOKEN'},d:'تأیید ایمیل با توکن لینک.',pp:idp,q:[],b:[['token','String • الزامی','توکن ایمیل']],res:[rd(204,'موفق',null),tkn],js:`await pb.collection('${N}').confirmVerification('TOKEN');`,dart:`await pb.collection('${N}').confirmVerification('TOKEN');`},
+ {k:'rr',t:'Request password reset',m:'POST',p:P+'/request-password-reset',ex:{email:'test@example.com'},d:'ارسال ایمیل بازنشانی رمز. همیشه ۲۰۴.',pp:idp,q:[],b:[['email','String • الزامی','ایمیل کاربر']],res:[rd(204,'موفق',null),mail('email','required')],js:`await pb.collection('${N}').requestPasswordReset('test@example.com');`,dart:`await pb.collection('${N}').requestPasswordReset('test@example.com');`},
+ {k:'cr',t:'Confirm password reset',m:'POST',p:P+'/confirm-password-reset',ex:{token:'TOKEN',password:'newpass123',passwordConfirm:'newpass123'},d:'تنظیم رمز جدید با توکن لینک.',pp:idp,q:[],b:[['token','String • الزامی','توکن ایمیل'],['password','String • الزامی','رمز جدید'],['passwordConfirm','String • الزامی','تکرار رمز']],res:[rd(204,'موفق',null),tkn],js:`await pb.collection('${N}').confirmPasswordReset('TOKEN', 'newpass123', 'newpass123');`,dart:`await pb.collection('${N}').confirmPasswordReset('TOKEN', 'newpass123', 'newpass123');`},
+ {k:'re',t:'Request email change',m:'POST',p:P+'/request-email-change',auth:1,ex:{newEmail:'new@example.com'},d:'درخواست تغییر ایمیل (نیازمند ورود).',pp:idp,q:[],b:[['newEmail','String • الزامی','ایمیل جدید']],res:[rd(204,'موفق',null),mail('newEmail','required'),na,rd(403,'توکن این کالکشن نیست',E(403,'The authorized record model is not allowed to perform this action.'))],js:`await pb.collection('${N}').requestEmailChange('new@example.com');`,dart:`await pb.collection('${N}').requestEmailChange('new@example.com');`},
+ {k:'ce',t:'Confirm email change',m:'POST',p:P+'/confirm-email-change',ex:{token:'TOKEN',password:'12345678'},d:'تأیید ایمیل جدید با توکن و رمز فعلی.',pp:idp,q:[],b:[['token','String • الزامی','توکن ایمیل'],['password','String • الزامی','رمز فعلی']],res:[rd(204,'موفق',null),tkn],js:`await pb.collection('${N}').confirmEmailChange('TOKEN', '12345678');`,dart:`await pb.collection('${N}').confirmEmailChange('TOKEN', '12345678');`});}
+ let ak=acts[0].k,lg='js',rs=0,code='';
+ const curl=a=>`curl -X ${a.m} "${BASE}${a.p.replace(':id','RECORD_ID')}${a.qs||''}"${a.auth?' \\\n  -H "Authorization: TOKEN"':''}${a.ex?` \\\n  -H "Content-Type: application/json" \\\n  -d '${JSON.stringify(a.ex)}'`:''}`;
+ const tbl=(h,rows)=>rows.length?`<h4>${h}</h4><table class="pt">${rows.map(r=>`<tr>${r.map((x,i)=>`<td>${i?esc(x):`<code>${esc(x)}</code>`}</td>`).join('')}</tr>`).join('')}</table>`:'';
+ const otpGuide=lg=>{
+  const on=v=>`<span class="badge ${v?'on':'off'}">${v?'فعال':'غیرفعال'}</span>`,nS=OS?(OS.sms.providers||[]).filter(p=>p.enabled).length:0;
+  const st=OS?`<div class="row"><span>ایمیل ${on(OS.smtp.enabled)} <span class="mut">${OS.smtp.enabled?'SMTP/جیمیل':'بدون SMTP: mail() هاست'}</span></span><span>بله ${on(OS.bale.enabled)}</span><span>پیامک ${on(OS.sms.enabled&&nS>0)} <span class="mut">${nS} سرویس فعال</span></span><span>OTP کلی ${on(OS.otp.enabled)}</span></div><p class="mut" style="margin-top:0">طول کد: ${OS.otp.length} رقم · اعتبار: ${OS.otp.duration} ثانیه · حداکثر تلاش اشتباه: ${OS.otp.maxAttempts}</p>`:'<p class="mut">وضعیت کانال‌ها در «تنظیمات و OTP» دیده می‌شود.</p>';
+  const S1={js:`// الف) ایمیل\nconst { otpId } = await pb.collection('${N}').requestOTP('user@example.com');\n\n// ب) بله یا پیامک (شماره‌ی موبایل)\nconst r = await pb.send('${P}/request-otp', {\n  method: 'POST',\n  body: { phone: '09123456789' /* , channel: 'bale' | 'sms' */ },\n});\nconst otpId = r.otpId;   // این شناسه را نگه دارید`,
+   dart:`// الف) ایمیل\nfinal r = await pb.collection('${N}').requestOTP('user@example.com');\nfinal otpId = r.otpId;\n\n// ب) بله یا پیامک (شماره‌ی موبایل)\nfinal r2 = await pb.send('${P}/request-otp',\n  method: 'POST',\n  body: {'phone': '09123456789' /*, 'channel': 'bale' | 'sms' */},\n);\nfinal otpId2 = r2['otpId'];`,
+   curl:`# ایمیل\ncurl -X POST "${BASE}${P}/request-otp" -H "Content-Type: application/json" \\\n  -d '{"email":"user@example.com"}'\n\n# بله / پیامک\ncurl -X POST "${BASE}${P}/request-otp" -H "Content-Type: application/json" \\\n  -d '{"phone":"09123456789"}'\n# → {"otpId":"OTP_ID"}`}[lg];
+  const S2={js:`try {\n  const auth = await pb.collection('${N}').authWithOTP(otpId, userCode);   // userCode = کدی که کاربر وارد کرده\n  // موفق: pb.authStore.token و pb.authStore.record پر شد\n} catch (e) {\n  // e.status: 400 | 429 ، e.response.message: متن پیام LiteBase\n  if (e.status === 429) showError('تلاش زیاد؛ چند دقیقه بعد دوباره امتحان کنید');\n  else showError('کد اشتباه یا منقضی است');\n}`,
+   dart:`try {\n  final auth = await pb.collection('${N}').authWithOTP(otpId, userCode);\n  // موفق: pb.authStore.token / pb.authStore.record\n} on ClientException catch (e) {\n  // e.statusCode: 400 | 429 ، e.response['message']: متن پیام LiteBase\n  if (e.statusCode == 429) { /* تلاش زیاد */ } else { /* کد اشتباه یا منقضی */ }\n}`,
+   curl:`curl -X POST "${BASE}${P}/auth-with-otp" -H "Content-Type: application/json" \\\n  -d '{"otpId":"OTP_ID","password":"123456"}'`}[lg];
+  const pre=t=>`<pre class="mono code">${esc(t)}</pre>`,jj=o=>esc(JSON.stringify(o));
+  const rt=rows=>`<table class="pt"><tr><th>کد</th><th>پاسخ LiteBase</th><th>معنی / پیشنهاد نمایش به کاربر</th></tr>${rows.map(r=>`<tr><td><code>${r[0]}</code></td><td><code>${r[1]}</code></td><td>${esc(r[2])}</td></tr>`).join('')}</table>`;
+  const SU=!!(c.options&&c.options.otpSignup);
+  const S3={js:`// ورود یا ثبت‌نام: همان دو مرحله‌ی بالا\nconst auth = await pb.collection('${N}').authWithOTP(otpId, code);\nconst isNew = auth.meta?.isNew;   // true = حساب همین الان ساخته شد (فقط شماره/ایمیل)\n\n// تکمیل پروفایل ۱) رمز — بار اول بدون رمز قبلی (Rule «Update» = فقط خود کاربر)\nawait pb.collection('${N}').update(auth.record.id, { password: 'MyPass1234', passwordConfirm: 'MyPass1234' });\n\n// تکمیل پروفایل ۲) ایمیل — توکن تأیید به ایمیل جدید می‌رود\nawait pb.collection('${N}').requestEmailChange('me@example.com');\n// بعد از دریافت توکن از ایمیل (اگر هنوز رمز ندارد رمز را خالی بفرستید):\nawait pb.collection('${N}').confirmEmailChange('EMAIL_TOKEN', '');\n\n// بعدها: ورود با شماره + رمز\nawait pb.collection('${N}').authWithPassword('09171234567', 'MyPass1234', { body: { identityField: 'phone' } });`,
+   dart:`final auth = await pb.collection('${N}').authWithOTP(otpId, code);\nfinal isNew = auth.meta['isNew'] == true;   // حساب همین الان ساخته شد؟\n\n// تکمیل پروفایل: رمز (بار اول بدون رمز قبلی)\nawait pb.collection('${N}').update(auth.record.id, body: {'password': 'MyPass1234', 'passwordConfirm': 'MyPass1234'});\n\n// تکمیل پروفایل: ایمیل\nawait pb.collection('${N}').requestEmailChange('me@example.com');\nawait pb.collection('${N}').confirmEmailChange('EMAIL_TOKEN', '');\n\n// بعدها: ورود با شماره + رمز\nawait pb.collection('${N}').authWithPassword('09171234567', 'MyPass1234', body: {'identityField': 'phone'});`,
+   curl:`curl -X PATCH "${BASE}${P}/records/USER_ID" -H "Authorization: TOKEN" -H "Content-Type: application/json" \\\n  -d '{"password":"MyPass1234","passwordConfirm":"MyPass1234"}'\n\ncurl -X POST "${BASE}${P}/request-email-change" -H "Authorization: TOKEN" -H "Content-Type: application/json" \\\n  -d '{"newEmail":"me@example.com"}'\n\ncurl -X POST "${BASE}${P}/confirm-email-change" -H "Content-Type: application/json" \\\n  -d '{"token":"EMAIL_TOKEN"}'`}[lg];
+  const SG=`<h4>ثبت‌نام فقط با OTP (بدون ایمیل و رمز) ${on(SU)}</h4>
+  <p class="mut">${SU?'برای این کالکشن فعال است.':'برای فعال‌سازی: «ساختار و دسترسی» ← تیک «ثبت‌نام با OTP».'} وقتی فعال باشد، <code>request-otp</code> برای شماره (یا ایمیل) جدید هم کد واقعی می‌فرستد و <code>auth-with-otp</code> اگر کد درست باشد حساب را بدون ایمیل و رمز می‌سازد و <code>meta.isNew: true</code> برمی‌گرداند؛ برای شماره‌ی قبلاً ثبت‌شده فقط ورود انجام می‌شود (<code>isNew: false</code>). ایمیل هم می‌تواند کانال ثبت‌نام باشد (حساب با <code>verified=true</code> ساخته می‌شود).</p>${pre(S3)}
+  <ul><li>فیلدهای الزامی سفارشی (مثل نام) هنگام ثبت‌نام OTP خالی می‌مانند؛ آن‌ها را required نکنید و در تکمیل پروفایل بگیرید.</li>
+  <li>Rule «Update» را روی «فقط خود کاربر» بگذارید تا کاربر بتواند پروفایلش را کامل کند.</li>
+  <li>بار اول، تعیین رمز نیازی به رمز قبلی ندارد و نشست کاربر باقی می‌ماند؛ ایمیل با توکنی که به خود ایمیل می‌رسد تأیید می‌شود.</li>
+  <li>شماره فقط با OTP وارد می‌شود: کاربر عادی نمی‌تواند فیلد شماره را در create/update بفرستد یا عوض کند (۴۰۰ <code>validation_locked</code>)؛ تغییر شماره فعلاً فقط توسط مدیر.</li>
+  <li>محافظ هزینه‌ی پیامک: ۲۰ درخواست شماره‌ی جدید در روز برای هر IP و سقف کلی ساعتی در «تنظیمات» (پیش‌فرض ۱۰۰).</li></ul>`;
+  return `${st}
+  <h4>جریان کار (۲ مرحله)</h4>
+  <ol><li>اپ <code>request-otp</code> را صدا می‌زند ← LiteBase کد را از طریق ایمیل / بله / پیامک می‌فرستد و <code>otpId</code> برمی‌گرداند.</li>
+  <li>کاربر کد را وارد می‌کند ← اپ <code>otpId</code> و کد را به <code>auth-with-otp</code> می‌فرستد ← LiteBase کد را مقایسه می‌کند و در صورت درستی توکن ورود می‌دهد.</li></ol>
+  <p class="mut">کانال از روی ورودی انتخاب می‌شود: با <code>email</code> ← ایمیل · با <code>phone</code> ← بله (اگر فعال باشد) وگرنه پیامک · با <code>channel</code> (<code>email | bale | sms</code>) صریح. برای بله و پیامک، کالکشن باید یک فیلد «شماره تماس» (پیشنهاد: نام <code>phone</code>) داشته باشد؛ شماره با هر قالب (<code>917…</code>، <code>0917…</code>، <code>+98917…</code>) پذیرفته و به <code>+98917…</code> یکسان می‌شود. اگر چند سرویس پیامکی تعریف شده باشد، به ترتیب اولویت امتحان می‌شوند تا یکی موفق شود؛ اپ تفاوتی نمی‌بیند.</p>
+  <h4>مرحله ۱ — ارسال کد</h4>${pre(S1)}
+  <div class="row"><span class="mth POST">POST</span><code>${esc(P)}/request-otp</code></div>
+  <p class="mut">بدنه: <code>{"email":"…"}</code> یا <code>{"phone":"0912…"}</code> (و اختیاری <code>channel</code>). شماره با <code>0912…</code>، <code>+98912…</code> یا <code>98912…</code> پذیرفته می‌شود.</p>
+  ${rt([['200',jj({otpId:'OTP_ID'}),'درخواست پذیرفته شد؛ صفحه‌ی وارد کردن کد را نشان دهید. توجه: برای کاربر ناموجود یا خطا در ارسال هم ۲۰۰ برمی‌گردد (عمداً، برای جلوگیری از شناسایی کاربران).'],
+   ['400',jj({status:400,message:'An error occurred while validating the submitted data.',data:{phone:{code:'validation_invalid_phone',message:'Must be a valid phone number (e.g. 98912XXXXXXX).'}}}),'ایمیل یا شماره نامعتبر یا ارسال نشده (کدهای validation_required / validation_is_email / validation_invalid_phone).'],
+   ['400',jj({status:400,message:'Failed to send the OTP message. The bale channel is not configured.',data:{}}),'کانال (bale یا sms) در تنظیمات فعال نیست.'],
+   ['400',jj({status:400,message:'The collection is not configured to allow OTP authentication.',data:{}}),'OTP در «تنظیمات» خاموش است.'],
+   ['429',jj({status:429,message:"You've send too many OTP requests, please try again later.",data:{}}),'بیش از ۵ درخواست در ۱۵ دقیقه برای این IP و مقصد؛ دکمه‌ی «ارسال مجدد» را موقتاً غیرفعال کنید.']])}
+  <h4>مرحله ۲ — ارسال کد واردشده‌ی کاربر برای مقایسه</h4>${pre(S2)}
+  <div class="row"><span class="mth POST">POST</span><code>${esc(P)}/auth-with-otp</code></div>
+  <p class="mut">بدنه: <code>{"otpId":"…","password":"کد واردشده"}</code>. کد یک‌بارمصرف است و بعد از اولین تأیید موفق باطل می‌شود.</p>
+  ${rt([['200',jj({token:'JWT_TOKEN',record:rec,meta:{isNew:false}}),'کد درست بود؛ کاربر وارد شد (meta.isNew=true یعنی حساب تازه ساخته شد). توکن را در هدر Authorization بفرستید (SDK خودکار ذخیره می‌کند). با OTP ایمیلی حساب verified هم می‌شود.'],
+   ['400',jj({status:400,message:'Failed to authenticate.',data:{}}),'کد اشتباه است، منقضی شده، تعداد تلاش اشتباه از حد گذشته، یا otpId نامعتبر است. LiteBase عمداً دلیل را نمی‌گوید؛ پیام «کد اشتباه یا منقضی است» را نشان دهید و دکمه‌ی «ارسال مجدد» بدهید.'],
+   ['400',jj({status:400,message:'Failed to authenticate.',data:{otpId:{code:'validation_required',message:'Missing required value.'}}}),'otpId یا password ارسال نشده (در data نام فیلد آمده).'],
+   ['429',jj({status:429,message:'Too Many Requests.',data:{}}),'بیش از ۲۰ تلاش تأیید در ۱۵ دقیقه از یک IP.']])}
+  <div class="note">پیام‌های LiteBase برای کاربر نهایی مناسب نمایش مستقیم نیستند؛ اپ باید بر اساس <b>کد وضعیت</b> (۲۰۰ / ۴۰۰ / ۴۲۹) پیام خودش را نشان دهد. دلیل دقیق شکست‌ها (<code>wrong_code</code>، <code>expired</code>، <code>too_many_attempts</code>) و پاسخ ایمیل / بله / پیامک فقط برای مدیر در «کنسول لاگ» (نوع‌های <code>otp</code>، <code>mail</code>، <code>bale</code>، <code>sms</code>) دیده می‌شود.</div>${SG}`};
+ const nvh=()=>`<div class="dnav">${acts.map(x=>`<button class="ni ${x.k==ak?'on':''}" data-a="${x.k}"><span class="mth ${x.m}">${x.m}</span>${x.t}</button>`).join('')}</div>`;
+ const bsr=`<div class="row" style="margin-bottom:6px"><span class="mut">Base URL:</span><code>${esc(BASE)}</code>${c.folder?'<span class="badge">اپ: '+esc(c.folder)+'</span>':''}</div>`;
+ const ltb=cp=>`<div class="tabs">${[['js','JavaScript SDK'],['dart','Dart SDK'],['curl','cURL']].map(([k,l])=>`<button data-l="${k}" class="${lg==k?'on':''}">${l}</button>`).join('')}${cp?'<span style="flex:1"></span><button class="btn" id="cpc">کپی</button>':''}</div>`;
+ modal('API — '+N,b=>{
+  const draw=()=>{const a=acts.find(x=>x.k==ak);
+   if(a.html){b.innerHTML=`<div class="dg">${nvh()}<div>${bsr}<h3 style="margin:0 0 4px">${esc(a.t)}</h3><p class="mut" style="margin-top:0">${esc(a.d)}</p>${ltb(false)}${a.html(lg)}</div></div>`;return}
+   rs=Math.min(rs,a.res.length-1);
+   code=lg=='js'?`import PocketBase from 'pocketbase';\n\nconst pb = new PocketBase('${BASE}');\n\n${a.js}`:lg=='dart'?`import 'package:pocketbase/pocketbase.dart';\n\nfinal pb = PocketBase('${BASE}');\n\n${a.dart}`:curl(a);
+   const r=a.res[rs];
+   b.innerHTML=`<div class="dg">${nvh()}<div>${bsr}<h3 style="margin:0 0 4px">${esc(a.t)}</h3><p class="mut" style="margin-top:0">${esc(a.d)}</p>${ltb(true)}
+   <pre class="mono code">${esc(code)}</pre>
+   <h4>API details</h4><div class="row"><span class="mth ${a.m}">${a.m}</span><code>${esc(a.p+(a.qs||''))}</code>${a.auth?'<span class="badge">Authorization: TOKEN</span>':''}</div>
+   ${tbl('Path parameters',a.pp)}${tbl('Query parameters',a.q)}${tbl('Body Parameters',a.b)}
+   <h4>Responses</h4><div class="tabs">${a.res.map((x,i)=>`<button data-r="${i}" class="${rs==i?'on':''}">${x.c}</button>`).join('')}</div>
+   <p class="mut" style="margin:0 0 6px">${esc(r.t)}</p><pre class="mono code">${esc(r.j==null?'(بدون بدنه)':J(r.j))}</pre></div></div>`};
+  b.onclick=e=>{const t=e.target.closest('[data-a],[data-l],[data-r],#cpc');if(!t)return;if(t.dataset.a){ak=t.dataset.a;rs=0}else if(t.dataset.l)lg=t.dataset.l;else if(t.dataset.r)rs=+t.dataset.r;else{navigator.clipboard.writeText(code);toast('کپی شد','s');return}draw()};
+  draw()},null);
+ $('#dlg').style.width='min(1080px,96vw)';
+}
+
+/* ---------- documentation (docs.html is loaded on demand) ---------- */
+let DL='js',DOCS='';
+async function docs(){
+ $('#mv').innerHTML='<p class="mut">در حال بارگذاری راهنما…</p>';
+ try{if(!DOCS){const t=await(await fetch(B+'/docs.html')).text();if(!t.includes('data-docs'))throw 0;DOCS=t}}
+ catch(e){$('#mv').innerHTML='<div class="card"><h3>راهنما پیدا نشد</h3><p>فایل <code>docs.html</code> را کنار <code>index.php</code> آپلود کنید.</p></div>';return}
+ $('#mv').innerHTML=`<div class="docs"><nav class="toc" id="toc"></nav><article id="art">${DOCS.replace(/\{\{BASE\}\}/g,esc(location.origin+B)).replace(/\{\{VER\}\}/g,VER)}</article></div>`;
+ $('#toc').innerHTML=$$('#art h2').map(h=>`<a href="#${h.id}" data-go="${h.id}">${esc(h.textContent)}</a>`).join('');
+ const setL=()=>$$('.ct').forEach(x=>{x.dataset.lang=DL;$$('[data-l]',x).forEach(b=>b.classList.toggle('on',b.dataset.l==DL))});setL();
+ $('#mv').onclick=e=>{const g=e.target.closest('[data-go]');if(g){e.preventDefault();$('#art #'+g.dataset.go).scrollIntoView({behavior:'smooth',block:'start'});return}const l=e.target.closest('.ct [data-l]');if(l){DL=l.dataset.l;setL()}};
+}
+
+/* ---------- settings: guided OTP setup ---------- */
+const SMS_PRE={
+ kavenegar:{url:'https://api.kavenegar.com/v1/YOUR_API_KEY/verify/lookup.json?receptor={{phone0}}&token={{code}}&template=YOUR_TEMPLATE',method:'GET',headers:'',body:''},
+ smsir:{url:'https://api.sms.ir/v1/send/verify',method:'POST',headers:'X-API-KEY: YOUR_API_KEY\nContent-Type: application/json',body:'{\n  "mobile": "{{phone0}}",\n  "templateId": 123456,\n  "parameters": [{"name": "CODE", "value": "{{code}}"}]\n}'},
+ custom:{url:'https://example.com/sms/send',method:'POST',headers:'Authorization: Bearer YOUR_TOKEN\nContent-Type: application/json',body:'{"to":"{{phone0}}","text":"{{message}}"}'}};
+async function settings(){
+ let s;try{s=await api('/settings')}catch(e){return er(e)}
+ const bd=(on)=>`<span class="badge ${on?'on':'off'}">${on?'فعال':'غیرفعال'}</span>`;
+ const I=(sec,k,l,t='text',ph='')=>`<div class="fg"><label>${l}</label><input data-s="${sec}.${k}" type="${t}" class="ltr" placeholder="${ph}" ${t=='checkbox'?(s[sec][k]?'checked':''):`value="${esc(t=='password'?'':s[sec][k])}"`}></div>`;
+ const gm=s.smtp.host=='smtp.gmail.com';
+ $('#mv').innerHTML=`<h2 style="margin-top:0">تنظیمات و OTP</h2>
+ <div class="card"><h3>۱) OTP با ایمیل ${bd(s.smtp.enabled)}</h3><p>فقط ایمیل جیمیل و «App Password» را وارد کنید (در حساب گوگل: امنیت ← تأیید دومرحله‌ای ← App passwords).</p>
+  <div class="chk"><input type="radio" name="mm" id="mg" ${gm||!s.smtp.enabled?'checked':''}><label for="mg">Gmail</label><input type="radio" name="mm" id="mo" ${!gm&&s.smtp.enabled?'checked':''}><label for="mo">SMTP دلخواه</label></div>
+  <div id="gmb" class="g2"><div class="fg"><label>ایمیل جیمیل</label><input id="gu" class="ltr" value="${esc(s.smtp.username)}"></div><div class="fg"><label>App Password (خالی = بدون تغییر)</label><input id="gp" type="password" class="ltr"></div></div>
+  <div id="smb" class="g2">${I('smtp','host','Host')}${I('smtp','port','Port','number')}${I('smtp','username','Username')}${I('smtp','password','Password (خالی = بدون تغییر)','password')}${I('smtp','tls','SSL مستقیم (پورت ۴۶۵)','checkbox')}</div>
+  <div class="g2">${I('meta','senderName','نام فرستنده')}${I('meta','appURL','آدرس سایت (برای لینک ایمیل‌ها)','text','https://example.com')}</div>
+  <div class="row"><button class="p" id="sv1">ذخیره و فعال‌سازی</button><button class="btn" id="off1">غیرفعال</button><button class="btn" id="t1">ارسال ایمیل تست</button></div></div>
+ <div class="card"><h3>۲) OTP با بله (سفیر) ${bd(s.bale.enabled)}</h3><p>فقط <code>api-access-key</code> و شناسه‌ی عددی بازو (<code>bot_id</code>) از پنل کسب‌وکار بله.</p>
+  <div class="g2">${I('bale','apiAccessKey','api-access-key (خالی = بدون تغییر)','password')}${I('bale','botId','bot_id','number')}</div>${I('bale','enabled','فعال','checkbox')}
+  <div class="row"><button class="p" id="sv2">ذخیره</button><button class="btn" id="t2">ارسال تست</button></div></div>
+ <div class="card"><h3>۳) OTP پیامکی (درخواست HTTP دلخواه) ${bd(s.sms.enabled)}</h3><p>چند سرویس پیامکی به <b>ترتیب اولویت</b> تعریف کنید: ابتدا اولویت ۱ امتحان می‌شود و اگر پاسخ موفق نداد (کد HTTP غیر ۲xx، خطای اتصال، یا نبودن «متن موفقیت» در پاسخ) خودکار سرویس بعدی امتحان می‌شود. هدر و بدنه را خودتان بنویسید؛ متغیرها: <code>{{phone}}</code> (98912…) <code>{{phone0}}</code> (0912…) <code>{{phone_plus}}</code> <code>{{code}}</code> <code>{{message}}</code> <code>{{appName}}</code></p>
+  <div class="chk"><input type="checkbox" id="sms-en" ${s.sms.enabled?'checked':''}><label for="sms-en">OTP پیامکی فعال</label></div>
+  <div id="spl"></div>
+  <div class="row"><button class="btn" id="addsp">+ سرویس پیامکی جدید</button><button class="p" id="sv3">ذخیره‌ی همه</button></div></div>
+ <div class="card"><h3>تنظیمات کلی OTP و Batch</h3><div class="g2">${I('otp','enabled','OTP فعال','checkbox')}${I('otp','length','طول کد','number')}${I('otp','duration','اعتبار (ثانیه)','number')}${I('otp','maxAttempts','حداکثر تلاش','number')}${I('otp','signupMaxPerHour','سقف ثبت‌نام‌های OTP در ساعت (محافظ هزینه‌ی پیامک)','number')}${I('batch','enabled','Batch API فعال','checkbox')}${I('batch','maxRequests','حداکثر درخواست Batch','number')}</div>
+  <div class="row"><button class="p" id="sv4">ذخیره</button><button class="btn" id="lg2">خطاهای ارسال (لاگ)</button></div></div>`;
+ const tg=()=>{$('#gmb').style.display=$('#mg').checked?'':'none';$('#smb').style.display=$('#mg').checked?'none':''};$('#mg').onchange=$('#mo').onchange=tg;tg();
+ const collect=(sel)=>{const o={};$$(sel).forEach(el=>{const[a,k]=el.dataset.s.split('.');(o[a]=o[a]||{})[k]=el.type=='checkbox'?el.checked:el.type=='number'?+el.value:el.value});return o};
+ const save=async(o)=>{try{await api('/settings','PATCH',o);toast('ذخیره شد','s');settings()}catch(e){er(e)}};
+ const test=async(k,q)=>{const m=ask(q);if(m)try{await api('/settings/test/'+k,'POST',k=='email'?{email:m}:{phone:m});toast('ارسال شد ✓','s')}catch(e){er(e)}};
+ $('#sv1').onclick=()=>{const o=collect('#smb [data-s],[data-s^="meta."]');if($('#mg').checked){const u=$('#gu').value.trim();o.smtp={enabled:true,host:'smtp.gmail.com',port:587,tls:false,username:u,...($('#gp').value?{password:$('#gp').value}:{})};o.meta={...o.meta,senderAddress:u}}else(o.smtp=o.smtp||{}).enabled=true;save(o)};
+ $('#off1').onclick=()=>save({smtp:{enabled:false}});
+ $('#sv2').onclick=()=>save(collect('[data-s^="bale."]'));$('#sv4').onclick=()=>save(collect('[data-s^="otp."],[data-s^="batch."]'));
+ $('#t1').onclick=()=>test('email','ایمیل مقصد؟');$('#t2').onclick=()=>test('bale','شماره موبایل (09…)؟');
+ let SP=JSON.parse(JSON.stringify(s.sms.providers||[]));
+ const pOpts=`<option value="">نمونه آماده…</option><option value="kavenegar">کاوه‌نگار (نمونه)</option><option value="smsir">SMS.ir (نمونه)</option><option value="custom">خالی/عمومی</option>`;
+ const drawSms=()=>{$('#spl').innerHTML=SP.length?SP.map((p,i)=>`<div class="card" style="background:var(--sf)" data-pi="${i}">
+  <div class="row"><b>اولویت ${i+1}</b><input data-k="name" placeholder="نام سرویس (مثلاً کاوه‌نگار)" value="${esc(p.name)}" style="flex:1;min-width:120px"><label class="chk" style="margin:0"><input type="checkbox" data-k="enabled" ${p.enabled?'checked':''}> فعال</label>
+   <button class="btn" data-act="up" ${i?'':'disabled'} title="اولویت بالاتر">↑</button><button class="btn" data-act="dn" ${i<SP.length-1?'':'disabled'} title="اولویت پایین‌تر">↓</button><button class="btn" data-act="test">تست</button><button class="btn d" data-act="del">حذف</button></div>
+  <div class="row"><select data-pre>${pOpts}</select><span class="mut">نمونه‌ها فقط الگو هستند؛ با مستندات سرویس‌دهنده تطبیق دهید.</span></div>
+  <div class="g2"><div class="fg"><label>Method</label><select data-k="method">${['GET','POST','PUT','PATCH'].map(m=>`<option ${p.method==m?'selected':''}>${m}</option>`).join('')}</select></div><div class="fg"><label>URL</label><input class="ltr" data-k="url" value="${esc(p.url)}"></div></div>
+  <div class="fg"><label>Headers (هر خط: Name: value)</label><textarea class="mono" data-k="headers">${esc(p.headers)}</textarea></div>
+  <div class="fg"><label>Body (JSON / form / متن — خالی برای GET)</label><textarea class="mono" data-k="body" style="min-height:110px">${esc(p.body)}</textarea></div>
+  <div class="g2"><div class="fg"><label>متن پیام ({{message}})</label><input data-k="message" value="${esc(p.message)}"></div><div class="fg"><label>موفقیت فقط اگر پاسخ شامل این متن باشد (اختیاری)</label><input class="ltr" data-k="successContains" value="${esc(p.successContains)}"></div></div></div>`).join(''):'<p class="mut">هنوز سرویسی تعریف نشده است.</p>'};
+ drawSms();
+ $('#spl').oninput=$('#spl').onchange=e=>{const t=e.target,c=t.closest('[data-pi]');if(!c)return;const i=+c.dataset.pi;
+  if(t.dataset.pre!==undefined){const p=SMS_PRE[t.value];if(p){Object.assign(SP[i],p);if(!SP[i].name)SP[i].name=t.options[t.selectedIndex].text.replace(' (نمونه)','');drawSms()}return}
+  const k=t.dataset.k;if(k)SP[i][k]=t.type=='checkbox'?t.checked:t.value};
+ $('#spl').onclick=async e=>{const b=e.target.closest('[data-act]');if(!b)return;const i=+b.closest('[data-pi]').dataset.pi,a=b.dataset.act;
+  if(a=='del'){SP.splice(i,1);drawSms()}
+  else if(a=='up'||a=='dn'){const j=a=='up'?i-1:i+1;[SP[i],SP[j]]=[SP[j],SP[i]];drawSms()}
+  else if(a=='test'){const m=ask('شماره موبایل (09…)؟');if(m)try{await api('/settings/test/sms','POST',{phone:m,provider:SP[i]});toast('ارسال شد ✓ (پاسخ موفق)','s')}catch(x){er(x)}}};
+ $('#addsp').onclick=()=>{SP.push({name:'',enabled:true,url:'',method:'POST',headers:'',body:'',message:'Your code: {{code}}',successContains:''});drawSms()};
+ $('#sv3').onclick=()=>save({sms:{enabled:$('#sms-en').checked,providers:SP}});
+ $('#lg2').onclick=async()=>{try{const r=await api('/settings/log');modal('آخرین خطاهای ارسال (ایمیل/بله/پیامک)',b=>b.innerHTML=`<pre class="mono" style="white-space:pre-wrap;margin:0">${esc(r.lines.join('\n')||'خطایی ثبت نشده است.')}</pre>`,null)}catch(e){er(e)}};
+}
+
+/* ---------- logs / superusers ---------- */
+const LV={error:'s5',warn:'s4',info:'',debug:'mut'};
+const LTY=['request','exception','php_error','fatal','sql','slow_query','auth','otp','mail','sms','bale','security','settings','logs'];
+let L={level:'',type:'',status:'',method:'',q:'',rid:'',date:'',days:1,pg:1,auto:false},LT=null;
+async function logs(){
+ clearInterval(LT);
+ const qs=new URLSearchParams({perPage:50,page:L.pg,days:L.days});['level','type','status','method','q','rid','date'].forEach(k=>L[k]&&qs.set(k,L[k]));
+ let d;try{d=await api('/logs?'+qs)}catch(e){er(e);return}
+ const sel=(k,arr)=>`<select data-lf="${k}"><option value="">${k}: همه</option>${arr.map(x=>`<option ${L[k]==x?'selected':''}>${x}</option>`).join('')}</select>`;
+ const st=d.stats,chip=(l,n,k,v,c='')=>`<button class="btn ${c}" data-chip="${k}=${v}">${l} <b>${n}</b></button>`;
+ $('#mv').innerHTML=`<div class="row"><h2 style="margin:0">کنسول لاگ</h2><span style="flex:1"></span><label class="chk" style="margin:0"><input type="checkbox" id="la" ${L.auto?'checked':''}> به‌روزرسانی خودکار</label><button class="btn" id="lr">↻</button><button class="btn" id="ld">⬇ دانلود</button><button class="btn d" id="lc">🗑 پاک‌کردن</button></div>
+ <div class="row">${chip('خطا',st.error,'level','error','d')}${chip('هشدار',st.warn,'level','warn')}${chip('اطلاعات',st.info,'level','info')}${chip('5xx',st['5xx'],'status','5xx','d')}${chip('4xx',st['4xx'],'status','4xx')}${chip('2xx',st['2xx'],'status','2xx')}<button class="btn" data-chip="type=otp,mail,bale,sms">📨 ارسال OTP / ایمیل / پیامک</button><span class="mut">(جمع روزهای انتخاب‌شده)</span></div>
+ <div class="row">${sel('level',['error','warn','info'])}${sel('type',LTY)}${sel('status',['2xx','3xx','4xx','5xx'])}${sel('method',['GET','POST','PATCH','PUT','DELETE'])}
+  <select data-lf="date"><option value="">امروز</option>${d.dates.map(x=>`<option ${L.date==x?'selected':''}>${x}</option>`).join('')}</select><select data-lf="days">${[1,2,3,7,14].map(x=>`<option value="${x}" ${L.days==x?'selected':''}>${x} روز</option>`).join('')}</select>
+  <input data-lf="rid" class="ltr mono" style="width:130px" placeholder="request id" value="${esc(L.rid)}"><input data-lf="q" class="ltr" style="flex:1;min-width:160px" placeholder="جستجوی متنی در همه‌ی جزئیات…" value="${esc(L.q)}"><button class="btn" id="lx">پاک‌کردن فیلتر</button></div>
+ <div class="sc"><table><tr><th>زمان (UTC)</th><th>سطح</th><th>نوع</th><th>متد</th><th>وضعیت</th><th>مسیر / پیام</th><th>ms</th><th>rid</th></tr>
+ ${d.items.map((r,i)=>`<tr class="r" data-i="${i}"><td>${esc((r.t||'').slice(5,23))}</td><td class="${LV[r.level]||''}">${esc(r.level)}</td><td>${esc(r.type)}</td><td>${esc(r.method||'')}</td><td class="s${String(r.status||'')[0]}">${esc(r.status||'')}</td><td title="${esc(r.msg)}">${esc(r.type=='request'?r.url:r.msg)}</td><td>${esc(r.ms??'')}</td><td>${esc(r.rid)}</td></tr>`).join('')}</table>${d.items.length?'':'<p class="mut" style="padding:14px">رویدادی با این فیلتر نیست.</p>'}</div>
+ <div class="row" style="margin-top:12px"><button class="btn" id="lp" ${L.pg<=1?'disabled':''}>قبلی</button><span class="mut">صفحه ${d.page} از ${Math.max(1,d.totalPages)} — ${d.totalItems} رویداد</span><button class="btn" id="ln" ${L.pg>=d.totalPages?'disabled':''}>بعدی</button></div>`;
+ $$('[data-lf]').forEach(el=>{const k=el.dataset.lf;el.onchange=()=>{L[k]=k=='days'?+el.value:el.value;L.pg=1;logs()};if(el.tagName=='INPUT'){el.oninput=()=>{L[k]=el.value};el.onkeydown=e=>{if(e.key=='Enter'){L[k]=el.value;L.pg=1;logs()}}}});
+ $$('[data-chip]').forEach(b=>b.onclick=()=>{const[k,v]=b.dataset.chip.split('=');L[k]=v;L.pg=1;logs()});
+ $('#lx').onclick=()=>{L={...L,level:'',type:'',status:'',method:'',q:'',rid:'',date:'',days:1,pg:1};logs()};
+ $('#lr').onclick=logs;$('#lp').onclick=()=>{L.pg--;logs()};$('#ln').onclick=()=>{L.pg++;logs()};
+ $$('tr[data-i]').forEach(t=>t.onclick=()=>logDetail(d.items[t.dataset.i]));
+ $('#la').onchange=e=>{L.auto=e.target.checked;logs()};
+ if(L.auto)LT=setInterval(()=>{if(view=='logs'&&!$('#dlg').open&&!/INPUT|SELECT/.test(document.activeElement.tagName))logs()},5000);
+ $('#ld').onclick=async()=>{try{const r=await fetch(B+'/api/logs/download?date='+(L.date||'')+'&days='+L.days,{headers:{Authorization:T}});const b=await r.blob();const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='litebase-logs.ndjson';a.click()}catch(e){er(e)}};
+ $('#lc').onclick=async()=>{if(confirm('همه‌ی لاگ‌ها پاک شود؟'))try{await api('/logs','DELETE');toast('پاک شد','s');logs()}catch(e){er(e)}};
+}
+function logDetail(r){
+ const facts=[['زمان (UTC)',r.t],['شناسه درخواست (rid)',r.rid],['سطح',r.level],['نوع',r.type],['پیام',r.msg],r.status&&['وضعیت HTTP',r.status],r.url&&['درخواست',r.method+' '+r.url],r.ip&&['IP',r.ip],r.auth&&['کاربر',r.auth],r.auth_invalid&&['توکن','ارسال شده ولی نامعتبر/منقضی'],r.ms!=null&&['زمان اجرا',r.ms+' ms'],r.mem_kb&&['حافظه',r.mem_kb+' KB'],r.file&&['محل در کد',r.file+':'+r.line],r.error?.thrown_at&&['پرتاب‌شده در',r.error.thrown_at]].filter(Boolean);
+ const tr=r.trace||r.error?.trace;
+ modal('جزئیات رویداد',b=>{b.innerHTML=`<div class="row"><button class="btn" id="c1">کپی JSON کامل</button><button class="btn" id="c2">همه‌ی رویدادهای این درخواست</button></div>
+  <table>${facts.map(([k,v])=>`<tr><th style="cursor:default">${k}</th><td style="white-space:normal;max-width:none">${esc(v)}</td></tr>`).join('')}</table>
+  ${tr?`<h4>Stack trace</h4><pre class="mono" style="white-space:pre-wrap">${esc(tr.join('\n'))}</pre>`:''}
+  <h4>JSON کامل (رمزها و توکن‌ها ***)</h4><pre class="mono" style="white-space:pre-wrap;word-break:break-all">${esc(JSON.stringify(r,null,2))}</pre>`;
+  $('#c1').onclick=()=>{navigator.clipboard.writeText(JSON.stringify(r,null,2));toast('کپی شد','s')};
+  $('#c2').onclick=()=>{L.rid=r.rid;L.pg=1;$('#dlg').close();logs()}},null)}
+
+async function supers(){
+ let d;try{d=await api('/collections/_superusers/records')}catch(e){return er(e)}
+ $('#mv').innerHTML=`<div class="row"><h2 style="margin:0">حساب مدیر</h2></div><div class="sc"><table>${d.items.map(r=>`<tr><td>${esc(r.email)}</td><td>${esc(r.id)}</td><td>${esc(r.created)}</td><td><button class="btn" data-p="${r.id}" data-e="${esc(r.email)}">ویرایش ایمیل / رمز</button></td></tr>`).join('')}</table></div>`;
+ $$('[data-p]').forEach(b=>b.onclick=()=>modal('ویرایش حساب مدیر',m=>m.innerHTML='<div class="fg"><label>ایمیل</label><input class="ltr" id="se" value="'+esc(b.dataset.e)+'"></div><div class="fg"><label>رمز فعلی (برای تغییر رمز لازم است)</label><input class="ltr" type="password" id="so" autocomplete="current-password"></div><div class="fg"><label>رمز جدید (حداقل ۱۰ کاراکتر، حروف و عدد؛ خالی = بدون تغییر)</label><input class="ltr" type="password" id="sp" autocomplete="new-password"></div><div class="fg"><label>تکرار رمز جدید</label><input class="ltr" type="password" id="sc" autocomplete="new-password"></div>',async()=>{
+  const o={email:$('#se').value.trim()};if($('#sp').value){o.password=$('#sp').value;o.passwordConfirm=$('#sc').value;o.oldPassword=$('#so').value}
+  await api('/collections/_superusers/records/'+b.dataset.p,'PATCH',o);if(o.password){toast('رمز تغییر کرد؛ دوباره وارد شوید','s');setTimeout(logout,800)}else{toast('ذخیره شد','s');supers()}}));
+}
+
+/* ---------- email links (verify / reset / change) ---------- */
+function confirmPage(){
+ const m=location.hash.match(/^#\/auth\/(confirm-verification|confirm-password-reset|confirm-email-change)\/(.+)$/);if(!m)return false;
+ const[,act,tok]=m;let col;try{col=JSON.parse(atob(tok.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))).col}catch(e){}
+ const f=act=='confirm-password-reset'?'<input id="c1" type="password" placeholder="رمز جدید"><input id="c2" type="password" placeholder="تکرار رمز">':act=='confirm-email-change'?'<input id="c1" type="password" placeholder="رمز فعلی">':'';
+ $('#app').innerHTML=`<div class="box"><h2>تأیید</h2>${f}<button class="p" id="cf">تأیید</button><p id="cm" class="mut"></p></div>`;
+ const go=async()=>{try{const b={token:tok};if(act=='confirm-password-reset'){b.password=$('#c1').value;b.passwordConfirm=$('#c2').value}if(act=='confirm-email-change')b.password=$('#c1').value;
+  await api(`/collections/${col}/${act}`,'POST',b);$('#cm').textContent='✓ انجام شد.'}catch(e){$('#cm').textContent=(e.message||'خطا')+' '+JSON.stringify(e.data||{})}};
+ $('#cf').onclick=go;if(act=='confirm-verification')go();return true;
+}
+fetch(B+'/api/health').then(r=>r.json()).then(j=>{if(j?.data?.version){VER=j.data.version;$$('.ver').forEach(e=>e.textContent=VER)}}).catch(()=>{});
+confirmPage()||(T?main():login());
+</script>
+</body>
+</html>

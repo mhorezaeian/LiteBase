@@ -1,0 +1,23 @@
+# --- runtime data: NEVER commit (database, JWT secret, logs, uploads, first-login password) ---
+src/.lbdata-*/
+src/data/
+**/INITIAL_ADMIN.txt
+*.db
+*.sqlite
+*.sqlite3
+.secret
+
+# build output
+dist/
+*.zip
+
+# editors / OS
+.idea/
+.vscode/
+*.swp
+.DS_Store
+Thumbs.db
+
+# local env
+.env
+.env.*
